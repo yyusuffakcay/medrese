@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hadis İlmi | Medresey-i Hümeyra</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Cropper.js (PDF/Görsel Kırpma) -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+    <!-- PDF.js & LocalForage (PDF'leri tarayıcıya gömme) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
+
+    <!-- Google Fonts: Inter + Amiri -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            overflow-x: hidden;
+        }
+        .font-arabic {
+            font-family: 'Amiri', serif;
+            line-height: 2.0;
+        }
+        /* Özel Kaydırma Çubuğu */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .hadis-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .hadis-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.1);
+        }
+        .word-chip {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            border-radius: 0.65rem;
+            padding: 0.35rem 0.6rem;
+            margin: 0.2rem;
+            vertical-align: top;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col min-h-screen">
+
+    <!-- ÜST BAR -->
+    <header class="h-14 bg-gradient-to-r from-slate-900 via-emerald-950 to-slate-800 text-white flex items-center justify-between px-3 md:px-5 shadow-md sticky top-0 z-30 shrink-0 border-b border-emerald-500/30">
+        <div class="flex items-center gap-2 md:gap-3 min-w-0">
+            <button type="button" onclick="HadisApp.goBack()" class="shrink-0 bg-slate-800 hover:bg-slate-700 border border-slate-600/50 text-slate-200 hover:text-emerald-300 px-2.5 py-1.5 rounded-lg flex items-center transition-colors shadow-sm text-xs md:text-sm font-bold group">
+                <i data-lucide="arrow-left" class="w-4 h-4 md:mr-1.5 group-hover:-translate-x-0.5 transition-transform"></i>
+                <span id="backBtnLabel" class="hidden sm:inline">Ana Sayfa</span>
+            </button>
+            <div class="flex items-center gap-2 min-w-0">
+                <i data-lucide="scroll-text" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+                <h1 id="headerTitle" class="text-base md:text-lg font-bold font-arabic tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-emerald-200 to-teal-300 truncate">
+                    Hadis İlmi
+                </h1>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 md:gap-2 shrink-0">
+            <button type="button" id="homeQuickBtn" onclick="HadisApp.navigate('home')" class="hidden bg-slate-800 hover:bg-slate-700 border border-slate-600/50 text-xs px-2.5 py-1.5 rounded-lg items-center transition-colors font-bold text-slate-200">
+                <i data-lucide="layout-grid" class="w-4 h-4 md:mr-1.5 text-emerald-300"></i>
+                <span class="hidden md:inline">Hadis Ana Menü</span>
+            </button>
+            <button type="button" onclick="ApiManager.openModal()" class="bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-xs px-2.5 py-1.5 rounded-lg flex items-center transition-colors shadow font-bold">
+                <i data-lucide="key" class="w-4 h-4 md:mr-1.5 text-amber-400"></i>
+                <span class="hidden md:inline">API</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ANA GÖRÜNÜM ALANI -->
+    <main id="appContainer" class="flex-1 flex flex-col w-full"></main>
+
+    <!-- GİZLİ YEDEK DOSYA INPUTU -->
+    <input type="file" id="backupFileInput" class="hidden" accept=".json" onchange="BackupManager.importJson(event)">
+
+    <!-- ÖZEL DIALOG (ALERT / CONFIRM / PROMPT YERİNE) -->
+    <div id="customDialog" class="hidden fixed inset-0 bg-black/60 items-center justify-center z-[300] p-4 opacity-0 transition-opacity">
+        <div id="customDialogBox" class="bg-white rounded-2xl w-full max-w-md p-5 shadow-2xl border border-slate-200 transform transition-transform scale-95">
+            <h3 id="dialogTitle" class="text-sm font-extrabold text-slate-800 mb-2 hidden"></h3>
+            <p id="dialogMessage" class="text-slate-700 font-medium text-sm mb-4 whitespace-pre-wrap leading-relaxed"></p>
+            <div id="dialogInputWrap" class="hidden mb-4 space-y-2">
+                <input type="text" id="dialogInput" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 text-sm outline-none">
+                <input type="text" id="dialogInputSub" placeholder="Müellif / Kısa açıklama (isteğe bağlı)" class="hidden w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 text-xs outline-none">
+            </div>
+            <div class="flex justify-end gap-2">
+                <button type="button" id="dialogCancelBtn" onclick="UI.close()" class="px-4 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold">İptal</button>
+                <button type="button" id="dialogConfirmBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow">Tamam</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HADİS ÇEŞİDİNE AKTARMA MODALI -->
+    <div id="transferTypeModal" class="hidden fixed inset-0 bg-black/60 items-center justify-center z-[260] p-4">
+        <div class="bg-white rounded-2xl w-full max-w-sm p-5 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5 mb-3">
+                <h3 class="text-sm font-extrabold text-slate-800 flex items-center">
+                    <i data-lucide="send" class="w-4 h-4 mr-1.5 text-emerald-600"></i> Hadis Çeşitlerine Aktar
+                </h3>
+                <button type="button" onclick="BookStudio.closeTransferModal()" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 mb-3">Bu hadisi hangi hadis çeşidinin altına örnek olarak eklemek istiyorsunuz?</p>
+            <select id="transferTypeSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 mb-4 outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="mutevatir">Mütevâtir Hadisler</option>
+                <option value="sahih" selected>Sahih Hadisler</option>
+                <option value="hasen">Hasen Hadisler</option>
+                <option value="zayif">Zayıf Hadisler</option>
+                <option value="mevzu">Mevzû (Uydurma) Hadisler</option>
+            </select>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="BookStudio.closeTransferModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold">İptal</button>
+                <button type="button" onclick="BookStudio.confirmTransferToType()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow">Aktar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- YENİ HADİS ÇEŞİDİ EKLEME / DÜZENLEME MODALI -->
+    <div id="customTypeModal" class="hidden fixed inset-0 bg-black/60 items-center justify-center z-[265] p-4">
+        <form onsubmit="HadisApp.saveCustomType(event)" class="bg-white rounded-2xl w-full max-w-md p-5 shadow-2xl border border-slate-200 space-y-3">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                <h3 id="customTypeModalTitle" class="text-sm font-extrabold text-slate-800 flex items-center">
+                    <i data-lucide="plus-circle" class="w-4 h-4 mr-1.5 text-emerald-600"></i> Yeni Hadis Çeşidi Ekle
+                </h3>
+                <button type="button" onclick="HadisApp.closeCustomTypeModal()" class="text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div>
+                <label class="text-[11px] font-bold text-slate-600 block mb-1">Çeşit Adı *</label>
+                <input type="text" id="customTypeTitle" required placeholder="Örn: Kudsî Hadis, Mürsel Hadis, Garîb Hadis..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+                <label class="text-[11px] font-bold text-slate-600 block mb-1">Kısa Etiket / Rozet (isteğe bağlı)</label>
+                <input type="text" id="customTypeBadge" placeholder="Örn: Özel Rivayet, Sened Çeşidi..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+                <label class="text-[11px] font-bold text-slate-600 block mb-1">Kısa Tanımı (isteğe bağlı)</label>
+                <textarea id="customTypeTanim" rows="2" placeholder="Bu hadis çeşidinin kısa tanımı..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            </div>
+            <div>
+                <label class="text-[11px] font-bold text-slate-600 block mb-1">Hükmü / Not (isteğe bağlı)</label>
+                <textarea id="customTypeHukmu" rows="2" placeholder="Bu hadis çeşidinin hükmü veya kullanım notu..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="HadisApp.closeCustomTypeModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl text-xs font-bold">İptal</button>
+                <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow">Kaydet</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- API MODAL (Tek başına açılırsa kullanılır) -->
+    <div id="apiModal" class="hidden fixed inset-0 bg-black/60 items-center justify-center z-[250] p-4">
+        <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl border border-slate-200">
+            <h3 class="text-base font-bold text-slate-800 mb-2 flex items-center">
+                <i data-lucide="key" class="w-5 h-5 mr-2 text-amber-500"></i> Gemini API Ayarları
+            </h3>
+            <p class="text-xs text-slate-500 mb-3">PDF'ten kırpılan hadisleri çevirmek için Gemini API Key gereklidir.</p>
+            <textarea id="apiKeysInput" rows="3" placeholder="AIzaSyB..." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 font-mono text-xs mb-4 outline-none"></textarea>
+            <div class="flex justify-end gap-2">
+                <button type="button" onclick="ApiManager.closeModal()" class="px-4 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold">İptal</button>
+                <button type="button" onclick="ApiManager.saveKeys()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        /* =========================================================
+           1. YARDIMCI FONKSİYONLAR & ÖZEL DIALOG (ALERT/CONFIRM YOK)
+           ========================================================= */
+        function escHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function normalizeTr(str) {
+            return String(str || '').toLocaleLowerCase('tr-TR')
+                .replace(/[âîûüöışçğ]/g, x => ({ 'â': 'a', 'î': 'i', 'û': 'u', 'ü': 'u', 'ö': 'o', 'ı': 'i', 'ş': 's', 'ç': 'c', 'ğ': 'g' })[x])
+                .replace(/[^a-z0-9]/g, '');
+        }
+        function copyPlainText(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+        }
+        function cleanJsonResponse(raw) {
+            let txt = String(raw || '').replace(/```json/gi, '').replace(/```/g, '').trim();
+            const f = txt.indexOf('{');
+            const l = txt.lastIndexOf('}');
+            if (f !== -1 && l !== -1 && l > f) txt = txt.slice(f, l + 1);
+            return txt;
+        }
+        function todayStr() {
+            const d = new Date();
+            return d.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        }
+
+        const UI = {
+            alert: function(msg, title = '') {
+                const tEl = document.getElementById('dialogTitle');
+                tEl.innerText = title;
+                tEl.classList.toggle('hidden', !title);
+                document.getElementById('dialogMessage').innerText = msg;
+                document.getElementById('dialogInputWrap').classList.add('hidden');
+                document.getElementById('dialogCancelBtn').classList.add('hidden');
+                document.getElementById('dialogConfirmBtn').onclick = () => UI.close();
+                this._open();
+            },
+            confirm: function(msg, onConfirm) {
+                document.getElementById('dialogTitle').classList.add('hidden');
+                document.getElementById('dialogMessage').innerText = msg;
+                document.getElementById('dialogInputWrap').classList.add('hidden');
+                document.getElementById('dialogCancelBtn').classList.remove('hidden');
+                document.getElementById('dialogConfirmBtn').onclick = () => { UI.close(); if (onConfirm) onConfirm(); };
+                this._open();
+            },
+            prompt: function(msg, placeholder, onConfirm, withSub = false) {
+                document.getElementById('dialogTitle').classList.add('hidden');
+                document.getElementById('dialogMessage').innerText = msg;
+                const inp = document.getElementById('dialogInput');
+                const sub = document.getElementById('dialogInputSub');
+                inp.value = '';
+                inp.placeholder = placeholder || '';
+                sub.value = '';
+                sub.classList.toggle('hidden', !withSub);
+                document.getElementById('dialogInputWrap').classList.remove('hidden');
+                document.getElementById('dialogCancelBtn').classList.remove('hidden');
+                document.getElementById('dialogConfirmBtn').onclick = () => {
+                    const v1 = inp.value.trim();
+                    const v2 = sub.value.trim();
+                    UI.close();
+                    if (onConfirm) onConfirm(v1, v2);
+                };
+                this._open();
+                setTimeout(() => inp.focus(), 60);
+            },
+            _open: function() {
+                const m = document.getElementById('customDialog');
+                const b = document.getElementById('customDialogBox');
+                m.classList.remove('hidden'); m.classList.add('flex');
+                setTimeout(() => { m.classList.remove('opacity-0'); b.classList.remove('scale-95'); }, 10);
+            },
+            close: function() {
+                const m = document.getElementById('customDialog');
+                const b = document.getElementById('customDialogBox');
+                m.classList.add('opacity-0'); b.classList.add('scale-95');
+                setTimeout(() => { m.classList.add('hidden'); m.classList.remove('flex'); }, 200);
+            }
+        };
+
+        /* =========================================================
+           2. ORTAK GEMINI API YÖNETİCİSİ (PortalAPI uyumlu)
+           ========================================================= */
+        const ApiManager = {
+            getKeys: () => {
+                try { return JSON.parse(localStorage.getItem('islami_api_keys') || '[]').filter(Boolean); }
+                catch (e) { return []; }
+            },
+            openModal: () => {
+                if (window.parent && window.parent !== window && window.parent.PortalAPI) {
+                    window.parent.PortalAPI.openModal();
+                    return;
+                }
+                document.getElementById('apiKeysInput').value = ApiManager.getKeys().join('\n');
+                const m = document.getElementById('apiModal');
+                m.classList.remove('hidden'); m.classList.add('flex');
+            },
+            closeModal: () => {
+                const m = document.getElementById('apiModal');
+                m.classList.add('hidden'); m.classList.remove('flex');
+            },
+            saveKeys: () => {
+                const keys = document.getElementById('apiKeysInput').value.split('\n').map(k => k.trim()).filter(Boolean);
+                localStorage.setItem('islami_api_keys', JSON.stringify(keys));
+                ApiManager.closeModal();
+                UI.alert("API anahtarları kaydedildi.");
+            },
+            callGemini: async function(parts, expectJson = false) {
+                if (window.parent && window.parent !== window && window.parent.PortalAPI && typeof window.parent.PortalAPI.callGemini === 'function') {
+                    return await window.parent.PortalAPI.callGemini(parts, expectJson);
+                }
+                const keys = this.getKeys();
+                if (keys.length === 0) throw new Error("API Key bulunamadı. Lütfen sağ üstteki API butonundan anahtar ekleyin.");
+
+                const models = ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.0-flash"];
+                let lastErr = "API bağlantısı kurulamadı.";
+
+                for (const key of keys) {
+                    for (const model of models) {
+                        try {
+                            const body = { contents: [{ parts }] };
+                            if (expectJson) body.generationConfig = { responseMimeType: "application/json", maxOutputTokens: 16384 };
+                            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(body)
+                            });
+                            if (!res.ok) {
+                                lastErr = `[${model}] HTTP ${res.status}`;
+                                continue;
+                            }
+                            const data = await res.json();
+                            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                            if (!text) continue;
+                            return expectJson ? JSON.parse(cleanJsonResponse(text)) : text;
+                        } catch (e) {
+                            lastErr = `[${model}] ${e.message || e}`;
+                        }
+                    }
+                }
+                throw new Error(lastErr);
+            }
+        };
+
+        /* =========================================================
+           3. SABİT USÛL VERİLERİ (SADE, NET, TEFERRUATSIZ)
+           ========================================================= */
+        const HADIS_CESITLERI = {
+            mutevatir: {
+                title: 'Mütevâtir Hadis',
+                badge: 'Kesin Bilgi',
+                color: 'emerald',
+                tanim: 'Yalan üzerinde birleşmeleri âdeten imkânsız olan kalabalık bir râvi topluluğunun, her tabakada (sahâbe, tâbiîn, tebeu’t-tâbiîn) kendileri gibi bir topluluktan rivayet ettiği hadistir.',
+                hukmu: 'Kesin (kat’î) bilgi ifade eder. İtikadî ve amelî bütün konularda delildir; inkârı caiz değildir. Sened araştırmasına gerek duyulmadan kabul edilir.'
+            },
+            sahih: {
+                title: 'Sahih Hadis',
+                badge: 'En Sağlam Haber',
+                color: 'teal',
+                tanim: 'Adâlet ve zabt (ezber/kayıt) sahibi râvilerin kesintisiz (muttasıl) bir senedle rivayet ettiği, şâz ve gizli illetten uzak olan hadistir.',
+                hukmu: 'Hem itikadî (haber-i vâhid ölçüsünde) hem fıkhî/amelî bütün hükümlerde kesin delildir; gereğiyle amel etmek vaciptir.'
+            },
+            hasen: {
+                title: 'Hasen Hadis',
+                badge: 'Makbul',
+                color: 'sky',
+                tanim: 'Sahih hadisin şartlarını taşımakla birlikte, râvilerinden birinin veya birkaçının zabt (ezber/dikkat) derecesi sahih râvisine göre biraz daha düşük olan hadistir.',
+                hukmu: 'Fıkhî hükümlerde ve amelde delil olarak kullanılır. Başka sağlam tariklerle desteklenirse "Hasen li-gayrihî" veya "Sahih li-gayrihî" derecesine yükselir.'
+            },
+            zayif: {
+                title: 'Zayıf Hadis',
+                badge: 'İhtiyatlı',
+                color: 'amber',
+                tanim: 'Sahih veya hasen hadis şartlarından birini yahut birkaçını (sened kopukluğu, râvi zafiyeti vb.) taşımayan hadistir. Zayıf hadis "uydurma" demek değildir.',
+                hukmu: 'Akîde ve helal-haram (ahkam) konularında tek başına delil olmaz. Çok şiddetli zayıf olmamak ve genel dinî esaslara aykırı düşmemek şartıyla faziletli amellerde (fezâil-i a’mâl) ve teşvikte değerlendirilebilir.'
+            },
+            mevzu: {
+                title: 'Mevzû (Uydurma) Hadis',
+                badge: 'Reddedilir',
+                color: 'rose',
+                tanim: 'Hz. Peygamber (s.a.v.) söylemediği hâlde kasıtlı olarak O’na nisbet edilen yalan ve uydurma sözlerdir.',
+                hukmu: 'Dinî hiçbir konuda delil olmaz ve onunla amel edilmez. Uydurma olduğunu açıkça belirtip insanları uyarmak dışında rivayet edilmesi ve paylaşılması haramdır.'
+            }
+        };
+
+        const ORTAK_SARTLAR = [
+            ['1. İttisâl (Senedin Kesintisiz Olması)', 'Her râvi hadisi bir üstündeki hocasından bizzat almış olmalı; senedde kopukluk bulunmamalı.'],
+            ['2. Adâlet (Güvenilir Şahsiyet)', 'Râvi Müslüman, âkıl-bâliğ, takvâ sahibi olmalı; büyük günahlardan ve mürüvvete aykırı hâllerden uzak durmalı.'],
+            ['3. Zabt / Hıfz (Ezber ve Kayıt Sağlamlığı)', 'Râvi duyduğunu sağlam ezberlemeli (zabtu’s-sadr) veya yazdığı nüshayı hatadan korumalı (zabtu’l-kitâb).'],
+            ['4. Şâz Olmaması', 'Güvenilir râvinin rivayeti, kendisinden daha güvenilir râvilerin rivayetine aykırı düşmemeli.'],
+            ['5. İlletli Olmaması', 'İlk bakışta sağlam görünen hadiste, yalnızca uzman muhaddislerin fark edebileceği gizli bir kusur bulunmamalı.']
+        ];
+
+        const SIHHAT_BOLUMLERI = {
+            buhari: {
+                ad: 'İmam Buhârî’nin Şartları',
+                alt: 'el-Câmiu’s-Sahîh • v. 256/870',
+                maddeler: [...ORTAK_SARTLAR,
+                    ['Likā’ (Görüşmenin Sabit Olması)', '“An fulân” lafzıyla gelen rivayette aynı devirde yaşamak yetmez; râvi ile hocasının en az bir kez görüştüğü sabit olmalıdır.'],
+                    ['Râvi Tabakasında Seçicilik', 'Asıl rivayetlerde zabtı çok kuvvetli ve hocasının yanında uzun süre bulunmuş râvileri tercih eder.']]
+            },
+            muslim: {
+                ad: 'İmam Müslim’in Şartları',
+                alt: 'el-Müsnedü’s-Sahîh • v. 261/875',
+                maddeler: [...ORTAK_SARTLAR,
+                    ['Muâsarat (Aynı Devirde Yaşama)', 'Râviler güvenilir ve müdellis değilse aynı devirde yaşamaları ve görüşmelerinin mümkün olması yeterlidir.'],
+                    ['İcmâ Edilen Rivayetler', 'Müslim, yanında sahih olan her hadisi değil, üzerinde âlimlerin ittifak ettiği sahihleri kitabına aldığını belirtir.']]
+            },
+            mertebe: {
+                ad: 'Sahih Hadisin 7 Mertebesi',
+                alt: 'İbnü’s-Salâh’ın Meşhur Sıralaması',
+                maddeler: [
+                    ['1. Müttefekun Aleyh', 'Buhârî ve Müslim’in ikisinin birlikte rivayet ettiği hadisler.'],
+                    ['2. Yalnız Buhârî’nin Rivayeti', 'Sadece Sahîh-i Buhârî’de yer alanlar.'],
+                    ['3. Yalnız Müslim’in Rivayeti', 'Sadece Sahîh-i Müslim’de yer alanlar.'],
+                    ['4. İkisinin Şartına Uyan', 'İki kitapta bulunmayıp ikisinin de şartını taşıyanlar.'],
+                    ['5. Buhârî’nin Şartına Uyan', 'Yalnız Buhârî’nin şartlarını taşıyanlar.'],
+                    ['6. Müslim’in Şartına Uyan', 'Yalnız Müslim’nin şartlarını taşıyanlar.'],
+                    ['7. Diğer İmamların Sahih Saydığı', 'Tirmizî, İbn Huzeyme, İbn Hibbân gibi imamların sahih gördüğü hadisler.']
+                ]
+            }
+        };
+
+        const DEFAULT_MYTHS = [
+            {
+                id: 'myth_1',
+                wrong: '“Zayıf hadis, uydurma (mevzû) hadis demektir; tamamen çöpe atılır.”',
+                right: 'Zayıf hadis, senedindeki bir eksiklik veya râvinin hafıza zafiyeti sebebiyle sahih derecesine ulaşamayan hadistir; uydurma değildir. İtikad ve ahkâmda tek başına delil olmasa da şartları dâhilinde faziletli amellerde değerlendirilebilir.',
+                source: 'Hadis Usûlü (İbnü’s-Salâh, Nevevî)'
+            },
+            {
+                id: 'myth_2',
+                wrong: '“Buhârî ve Müslim dışında hiçbir kitapta sahih hadis yoktur.”',
+                right: 'Buhârî ve Müslim bütün sahih hadisleri toplama iddiasında bulunmamıştır. Sünen-i Erbaa (Ebû Dâvûd, Tirmizî, Nesâî, İbn Mâce), Muvatta ve Müsned gibi eserlerde de çok sayıda sahih hadis mevcuttur.',
+                source: 'İmam Buhârî ve İmam Müslim’in kendi beyanları'
+            },
+            {
+                id: 'myth_3',
+                wrong: '“Hadisler Peygamber Efendimiz’den 200 yıl sonra ilk kez yazıya geçirildi.”',
+                right: 'Hadislerin yazımı bizzat sahâbe döneminde başlamıştır (Abdullah b. Amr’ın es-Sahîfetü’s-Sâdıka’sı, Hemmâm b. Münebbih’in sahifesi vb.). Hicrî 2. ve 3. asırda yapılan iş ilk yazım değil, dağınık yazılı ve sözlü rivayetlerin sistematik tasnifidir.',
+                source: 'Tedvînü’s-Sünne / M. Mustafa el-A’zamî'
+            }
+        ];
+
+        const DEFAULT_BOOKS = [
+            { id: 'book_buhari', name: 'Sahîh-i Buhârî', author: 'İmam Muhammed b. İsmâîl el-Buhârî (v. 256)', color: 'emerald', builtin: true, lastPage: 1, hasPdf: false, pdfName: '', entries: [] },
+            { id: 'book_muslim', name: 'Sahîh-i Müslim', author: 'İmam Müslim b. Haccâc el-Kuşeyrî (v. 261)', color: 'indigo', builtin: true, lastPage: 1, hasPdf: false, pdfName: '', entries: [] }
+        ];
+
+        /* =========================================================
+           4. VERİ DEPOSU (localStorage + Eski Veri Göçü + IndexedDB)
+           ========================================================= */
+        const Store = {
+            KEY: 'hadis_modulu_v2',
+            data: null,
+
+            init: function() {
+                let raw = null;
+                try { raw = JSON.parse(localStorage.getItem(this.KEY) || 'null'); } catch (e) {}
+
+                if (!raw || typeof raw !== 'object') {
+                    raw = {
+                        books: JSON.parse(JSON.stringify(DEFAULT_BOOKS)),
+                        types: { mutevatir: [], sahih: [], hasen: [], zayif: [], mevzu: [] },
+                        customTypes: {},
+                        sihhatExtra: { buhari: [], muslim: [], mertebe: [] },
+                        myths: JSON.parse(JSON.stringify(DEFAULT_MYTHS)),
+                        comments: []
+                    };
+                    // Eski sürümden (hadis_ekler_v1) kullanıcı kayıtları varsa otomatik aktar
+                    try {
+                        const old = JSON.parse(localStorage.getItem('hadis_ekler_v1') || 'null');
+                        if (old && typeof old === 'object') {
+                            ['mutevatir', 'sahih', 'hasen', 'zayif', 'mevzu'].forEach(k => {
+                                if (Array.isArray(old[k])) {
+                                    raw.types[k] = old[k].map((x, idx) => ({ id: 'mig_' + k + '_' + idx, ...x }));
+                                }
+                            });
+                            ['buhari', 'muslim', 'mertebe'].forEach(k => {
+                                if (Array.isArray(old[k])) raw.sihhatExtra[k] = old[k];
+                            });
+                        }
+                    } catch (e) {}
+                    this.data = raw;
+                    this.save();
+                } else {
+                    if (!Array.isArray(raw.books) || raw.books.length === 0) raw.books = JSON.parse(JSON.stringify(DEFAULT_BOOKS));
+                    if (!raw.types) raw.types = { mutevatir: [], sahih: [], hasen: [], zayif: [], mevzu: [] };
+                    if (!raw.customTypes || typeof raw.customTypes !== 'object') raw.customTypes = {};
+                    if (!raw.sihhatExtra) raw.sihhatExtra = { buhari: [], muslim: [], mertebe: [] };
+                    if (!Array.isArray(raw.myths)) raw.myths = JSON.parse(JSON.stringify(DEFAULT_MYTHS));
+                    if (!Array.isArray(raw.comments)) raw.comments = [];
+                    this.data = raw;
+                }
+            },
+
+            save: function() {
+                try {
+                    localStorage.setItem(this.KEY, JSON.stringify(this.data));
+                } catch (e) {
+                    UI.alert("Tarayıcı depolama alanı dolu veya kapalı olduğu için kaydedilemedi.");
+                }
+            },
+
+            getAllTypes: function() {
+                return { ...HADIS_CESITLERI, ...(this.data?.customTypes || {}) };
+            },
+
+            isCustomType: function(key) {
+                return Boolean(this.data?.customTypes && this.data.customTypes[key]);
+            },
+
+            getBook: function(bookId) {
+                return (this.data.books || []).find(b => b.id === bookId) || null;
+            }
+        };
+
+        /* =========================================================
+           5. YEDEKLEME (JSON DIŞA / İÇE AKTAR)
+           ========================================================= */
+        const BackupManager = {
+            exportJson: function() {
+                const payload = { version: 2, exportedAt: new Date().toISOString(), data: Store.data };
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `hadis-ilmi-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            },
+            triggerImport: function() {
+                document.getElementById('backupFileInput').click();
+            },
+            importJson: async function(ev) {
+                const file = ev.target.files?.[0];
+                ev.target.value = '';
+                if (!file) return;
+                try {
+                    const parsed = JSON.parse(await file.text());
+                    const incoming = parsed.data || parsed;
+                    let added = 0;
+
+                    if (incoming.customTypes && typeof incoming.customTypes === 'object') {
+                        Store.data.customTypes = Store.data.customTypes || {};
+                        Object.entries(incoming.customTypes).forEach(([k, v]) => {
+                            if (!HADIS_CESITLERI[k] && !Store.data.customTypes[k] && v && v.title) {
+                                Store.data.customTypes[k] = v;
+                                Store.data.types[k] = Store.data.types[k] || [];
+                                added++;
+                            }
+                        });
+                    }
+                    if (incoming.types) {
+                        const allTypeKeys = new Set([...Object.keys(Store.getAllTypes()), ...Object.keys(incoming.types)]);
+                        allTypeKeys.forEach(k => {
+                            Store.data.types[k] = Store.data.types[k] || [];
+                            const existing = new Set((Store.data.types[k] || []).map(x => x.turkce + '|' + (x.kaynak || '')));
+                            (incoming.types[k] || []).forEach(item => {
+                                const sig = item.turkce + '|' + (item.kaynak || '');
+                                if (!existing.has(sig)) {
+                                    Store.data.types[k].push({ ...item, id: item.id || ('imp_' + Date.now() + Math.random()) });
+                                    added++;
+                                }
+                            });
+                        });
+                    }
+                    if (Array.isArray(incoming.books)) {
+                        incoming.books.forEach(ib => {
+                            let target = Store.getBook(ib.id);
+                            if (!target) {
+                                Store.data.books.push({ ...ib, hasPdf: false, pdfName: '' });
+                                added += (ib.entries?.length || 1);
+                            } else {
+                                const exIds = new Set((target.entries || []).map(e => e.id));
+                                (ib.entries || []).forEach(e => {
+                                    if (!exIds.has(e.id)) { target.entries.push(e); added++; }
+                                });
+                            }
+                        });
+                    }
+                    if (Array.isArray(incoming.myths)) {
+                        const ex = new Set(Store.data.myths.map(m => m.wrong));
+                        incoming.myths.forEach(m => { if (!ex.has(m.wrong)) { Store.data.myths.push(m); added++; } });
+                    }
+                    if (Array.isArray(incoming.comments)) {
+                        const ex = new Set(Store.data.comments.map(c => c.id));
+                        incoming.comments.forEach(c => { if (!ex.has(c.id)) { Store.data.comments.push(c); added++; } });
+                    }
+
+                    Store.save();
+                    HadisApp.render();
+                    UI.alert(`Yedek başarıyla yüklendi! (${added} yeni kayıt eklendi)\nNot: PDF dosyaları cihaz hafızasında tutulduğu için gerekirse kitap içinden tekrar seçilir.`);
+                } catch (e) {
+                    UI.alert("Yedek dosyası okunamadı. Geçerli bir JSON dosyası seçin.");
+                }
+            }
+        };
+
+        /* =========================================================
+           6. KİTAP ÇALIŞMA STÜDYOSU (PDF + CROPPER + ÇEVİRİ + ARŞİV)
+           ========================================================= */
+        const BookStudio = {
+            bookId: null,
+            pdfDoc: null,
+            pageNum: 1,
+            cropper: null,
+            renderTask: null,
+            renderToken: 0,
+            activeTab: 'editor', // 'editor' | 'archive'
+            editingEntryId: null,
+            currentWords: [], // kırık mana varsa
+
+            open: function(bookId) {
+                this.destroyCropper();
+                this.pdfDoc = null;
+                this.bookId = bookId;
+                this.activeTab = 'editor';
+                this.editingEntryId = null;
+                this.currentWords = [];
+                HadisApp.view = 'book';
+                HadisApp.render();
+                this.loadSavedPdf();
+            },
+
+            destroyCropper: function() {
+                if (this.cropper) {
+                    this.cropper.destroy();
+                    this.cropper = null;
+                }
+            },
+
+            loadSavedPdf: async function() {
+                const book = Store.getBook(this.bookId);
+                if (!book) return;
+                try {
+                    const blob = await localforage.getItem('hadis_pdf_' + book.id);
+                    if (!blob) {
+                        if (book.hasPdf) { book.hasPdf = false; Store.save(); }
+                        return;
+                    }
+                    book.hasPdf = true;
+                    const isPdf = blob.type === 'application/pdf' || (book.pdfName || '').toLowerCase().endsWith('.pdf');
+                    document.getElementById('pdfPlaceholder')?.classList.add('hidden');
+                    if (isPdf) {
+                        const ctrl = document.getElementById('pdfPageControls');
+                        if (ctrl) ctrl.classList.remove('hidden');
+                        this.pdfDoc = await pdfjsLib.getDocument({ data: await blob.arrayBuffer() }).promise;
+                        const pc = document.getElementById('pdfPageCount');
+                        if (pc) pc.innerText = this.pdfDoc.numPages;
+                        this.pageNum = Math.min(this.pdfDoc.numPages, Math.max(1, book.lastPage || 1));
+                        this.renderPdfPage(this.pageNum);
+                    } else {
+                        document.getElementById('pdfPageControls')?.classList.add('hidden');
+                        this.initCropper(URL.createObjectURL(blob));
+                    }
+                } catch (e) {
+                    console.warn('PDF yükleme hatası:', e);
+                }
+            },
+
+            uploadPdfOrImage: async function(ev) {
+                const file = ev.target.files?.[0];
+                ev.target.value = '';
+                if (!file) return;
+                const book = Store.getBook(this.bookId);
+                if (!book) return;
+                try {
+                    await localforage.setItem('hadis_pdf_' + book.id, file);
+                    book.hasPdf = true;
+                    book.pdfName = file.name;
+                    book.lastPage = 1;
+                    Store.save();
+                    const lbl = document.getElementById('studioPdfName');
+                    if (lbl) lbl.innerText = file.name;
+                    await this.loadSavedPdf();
+                } catch (e) {
+                    UI.alert("Dosya kaydedilirken hata oluştu: " + e.message);
+                }
+            },
+
+            removePdf: function() {
+                const book = Store.getBook(this.bookId);
+                if (!book) return;
+                UI.confirm("Bu kitaba gömülü PDF/görsel kaldırılsın mı? (Kaydettiğiniz çeviri ve notlar silinmez.)", async () => {
+                    await localforage.removeItem('hadis_pdf_' + book.id);
+                    book.hasPdf = false;
+                    book.pdfName = '';
+                    Store.save();
+                    this.destroyCropper();
+                    this.pdfDoc = null;
+                    HadisApp.render();
+                });
+            },
+
+            renderPdfPage: function(num) {
+                if (!this.pdfDoc) return;
+                const p = Math.min(this.pdfDoc.numPages, Math.max(1, parseInt(num) || 1));
+                this.pageNum = p;
+                const book = Store.getBook(this.bookId);
+                if (book) { book.lastPage = p; Store.save(); }
+
+                const inp = document.getElementById('pdfPageInput');
+                if (inp) inp.value = p;
+                const token = ++this.renderToken;
+
+                this.pdfDoc.getPage(p).then(page => {
+                    if (token !== this.renderToken) return;
+                    if (this.renderTask) { try { this.renderTask.cancel(); } catch (_) {} }
+                    const canvas = document.getElementById('hadisPdfCanvas');
+                    if (!canvas) return;
+                    const ctx = canvas.getContext('2d');
+                    const vp = page.getViewport({ scale: 1.6 });
+                    canvas.width = vp.width;
+                    canvas.height = vp.height;
+                    this.renderTask = page.render({ canvasContext: ctx, viewport: vp });
+                    this.renderTask.promise.then(() => {
+                        if (token === this.renderToken) {
+                            this.initCropper(canvas.toDataURL('image/jpeg', 0.92));
+                        }
+                    }).catch(() => {});
+                });
+            },
+
+            prevPage: function() { if (this.pdfDoc && this.pageNum > 1) this.renderPdfPage(this.pageNum - 1); },
+            nextPage: function() { if (this.pdfDoc && this.pageNum < this.pdfDoc.numPages) this.renderPdfPage(this.pageNum + 1); },
+            goToPage: function(v) { if (this.pdfDoc) this.renderPdfPage(v); },
+
+            initCropper: function(url) {
+                this.destroyCropper();
+                const img = document.getElementById('studioSourceImg');
+                if (!img) return;
+                img.src = url;
+                img.classList.remove('hidden');
+                this.cropper = new Cropper(img, {
+                    viewMode: 1,
+                    autoCropArea: 0.7,
+                    guides: true,
+                    background: false
+                });
+            },
+
+            switchTab: function(tab) {
+                this.activeTab = tab;
+                const eBtn = document.getElementById('studioTabEditor');
+                const aBtn = document.getElementById('studioTabArchive');
+                const eBox = document.getElementById('studioEditorPane');
+                const aBox = document.getElementById('studioArchivePane');
+                if (!eBtn || !aBtn) return;
+
+                if (tab === 'editor') {
+                    eBtn.className = 'flex-1 py-2.5 text-xs font-bold text-emerald-700 border-b-2 border-emerald-600 bg-white flex items-center justify-center';
+                    aBtn.className = 'flex-1 py-2.5 text-xs font-medium text-slate-500 hover:bg-slate-50 flex items-center justify-center';
+                    eBox.classList.remove('hidden');
+                    aBox.classList.add('hidden');
+                } else {
+                    aBtn.className = 'flex-1 py-2.5 text-xs font-bold text-emerald-700 border-b-2 border-emerald-600 bg-white flex items-center justify-center';
+                    eBtn.className = 'flex-1 py-2.5 text-xs font-medium text-slate-500 hover:bg-slate-50 flex items-center justify-center';
+                    aBox.classList.remove('hidden');
+                    eBox.classList.add('hidden');
+                    this.renderArchiveList();
+                }
+            },
+
+            translateSelection: async function(withWordBreakdown = false) {
+                if (ApiManager.getKeys().length === 0) {
+                    UI.alert("Çeviri için lütfen sağ üstten Gemini API Key ekleyin.");
+                    ApiManager.openModal();
+                    return;
+                }
+                if (!this.cropper) {
+                    UI.alert("Önce sol taraftan bu kitabın PDF veya sayfa görselini yükleyip hadisi kırpın.");
+                    return;
+                }
+                const canvas = this.cropper.getCroppedCanvas();
+                if (!canvas) return UI.alert("Kırpma alanı alınamadı.");
+                const base64 = canvas.toDataURL('image/jpeg', 0.92).split(',')[1];
+                const book = Store.getBook(this.bookId);
+
+                this.switchTab('editor');
+                const loader = document.getElementById('studioTranslateLoader');
+                loader?.classList.remove('hidden');
+
+                const prompt = withWordBreakdown
+                    ? `Görseldeki Arapça hadis metnini (${book?.name || 'Hadis Kitabı'}) medrese usulüne göre oku ve SADECE geçerli JSON formatında analiz et.
+1. Arapça metni tam harekeli yaz.
+2. Sened ve metin varsa akıcı, sadık Türkçe tercümesini ver.
+3. Kısa şerh / fıkhî-ahlakî izah notu ekle.
+4. Kelime kelime kırık mana ve kısa sarf/nahiv ver.
+JSON:
+{"bab":"Varsa bab/konu başlığı veya hadis no","arapca":"Tam harekeli Arapça metin","turkce":"Akıcı Türkçe tercüme","not":"Kısa şerh ve açıklama","kelimeler":[{"arapca":"...","turkce":"...","not":"Kısa sarf/nahiv"}]}`
+                    : `Görseldeki Arapça hadis metnini (${book?.name || 'Hadis Kitabı'}) oku ve SADECE geçerli JSON formatında çevir.
+1. Arapça metni tam harekeli ve eksiksiz yaz.
+2. Sadık ve anlaşılır Türkçe tercümesini ver.
+3. Kısa hadis izahı / şerh notu ekle.
+JSON:
+{"bab":"Varsa bab/konu başlığı veya hadis no","arapca":"Tam harekeli Arapça metin","turkce":"Akıcı Türkçe tercüme","not":"Kısa şerh ve açıklama"}`;
+
+                try {
+                    const res = await ApiManager.callGemini([
+                        { text: prompt },
+                        { inlineData: { mimeType: 'image/jpeg', data: base64 } }
+                    ], true);
+
+                    this.editingEntryId = null;
+                    document.getElementById('edBab').value = res.bab || (this.pdfDoc ? `Sayfa ${this.pageNum}` : '');
+                    document.getElementById('edArabic').value = res.arapca || '';
+                    document.getElementById('edTurkish').value = res.turkce || '';
+                    document.getElementById('edNote').value = res.not || '';
+                    this.currentWords = Array.isArray(res.kelimeler) ? res.kelimeler : [];
+                    this.renderWordChips();
+                } catch (err) {
+                    UI.alert("Çeviri başarısız oldu:\n" + (err.message || err));
+                } finally {
+                    loader?.classList.add('hidden');
+                }
+            },
+
+            renderWordChips: function() {
+                const wrap = document.getElementById('edWordsWrap');
+                const box = document.getElementById('edWordsBox');
+                if (!wrap || !box) return;
+                if (!this.currentWords || this.currentWords.length === 0) {
+                    wrap.classList.add('hidden');
+                    return;
+                }
+                wrap.classList.remove('hidden');
+                box.innerHTML = this.currentWords.map(w => `
+                    <div class="word-chip">
+                        <span class="font-arabic text-xl font-bold text-slate-900" dir="rtl">${escHtml(w.arapca)}</span>
+                        <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-1.5 rounded mt-0.5">${escHtml(w.turkce)}</span>
+                        ${w.not ? `<span class="text-[10px] text-slate-500 mt-0.5 max-w-[140px] text-center">${escHtml(w.not)}</span>` : ''}
+                    </div>`).join('');
+            },
+
+            clearEditor: function() {
+                this.editingEntryId = null;
+                this.currentWords = [];
+                document.getElementById('edBab').value = '';
+                document.getElementById('edArabic').value = '';
+                document.getElementById('edTurkish').value = '';
+                document.getElementById('edNote').value = '';
+                this.renderWordChips();
+            },
+
+            saveEntry: function() {
+                const book = Store.getBook(this.bookId);
+                if (!book) return;
+                const bab = document.getElementById('edBab').value.trim();
+                const arapca = document.getElementById('edArabic').value.trim();
+                const turkce = document.getElementById('edTurkish').value.trim();
+                const not = document.getElementById('edNote').value.trim();
+
+                if (!arapca && !turkce) {
+                    return UI.alert("Kaydetmek için en azından Arapça metin veya Türkçe tercüme girmelisiniz.");
+                }
+
+                if (this.editingEntryId) {
+                    const idx = book.entries.findIndex(e => e.id === this.editingEntryId);
+                    if (idx !== -1) {
+                        book.entries[idx] = {
+                            ...book.entries[idx],
+                            bab, arapca, turkce, not,
+                            kelimeler: this.currentWords,
+                            updatedAt: todayStr()
+                        };
+                    }
+                    this.editingEntryId = null;
+                } else {
+                    book.entries.unshift({
+                        id: 'he_' + Date.now(),
+                        page: this.pdfDoc ? this.pageNum : null,
+                        bab: bab || (this.pdfDoc ? `Sayfa ${this.pageNum}` : 'Genel'),
+                        arapca, turkce, not,
+                        kelimeler: this.currentWords,
+                        date: todayStr()
+                    });
+                }
+
+                Store.save();
+                const cnt = document.getElementById('studioArchiveCount');
+                if (cnt) cnt.innerText = book.entries.length;
+                UI.alert(`Kayıt "${book.name}" arşivine kaydedildi!`);
+                this.switchTab('archive');
+            },
+
+            editEntry: function(entryId) {
+                const book = Store.getBook(this.bookId);
+                const item = book?.entries?.find(e => e.id === entryId);
+                if (!item) return;
+                this.editingEntryId = item.id;
+                document.getElementById('edBab').value = item.bab || '';
+                document.getElementById('edArabic').value = item.arapca || '';
+                document.getElementById('edTurkish').value = item.turkce || '';
+                document.getElementById('edNote').value = item.not || '';
+                this.currentWords = Array.isArray(item.kelimeler) ? item.kelimeler : [];
+                this.renderWordChips();
+                this.switchTab('editor');
+                if (item.page && this.pdfDoc) this.renderPdfPage(item.page);
+            },
+
+            deleteEntry: function(entryId) {
+                const book = Store.getBook(this.bookId);
+                if (!book) return;
+                UI.confirm("Bu hadis kaydını kitap arşivinden silmek istiyor musunuz?", () => {
+                    book.entries = book.entries.filter(e => e.id !== entryId);
+                    Store.save();
+                    const cnt = document.getElementById('studioArchiveCount');
+                    if (cnt) cnt.innerText = book.entries.length;
+                    this.renderArchiveList();
+                });
+            },
+
+            copyEntry: function(entryId) {
+                const book = Store.getBook(this.bookId);
+                const item = book?.entries?.find(e => e.id === entryId);
+                if (!item) return;
+                const txt = `${book.name} — ${item.bab || ''}\n\n${item.arapca || ''}\n\nTercüme:\n${item.turkce || ''}${item.not ? '\n\nNot:\n' + item.not : ''}`;
+                copyPlainText(txt);
+                UI.alert("Hadis metni ve tercümesi panoya kopyalandı!");
+            },
+
+            openTransferModal: function() {
+                const arapca = document.getElementById('edArabic').value.trim();
+                const turkce = document.getElementById('edTurkish').value.trim();
+                if (!arapca && !turkce) return UI.alert("Önce çeviri yapın veya bir hadis metni yazın.");
+                const sel = document.getElementById('transferTypeSelect');
+                const allTypes = Store.getAllTypes();
+                sel.innerHTML = Object.entries(allTypes).map(([k, v]) =>
+                    `<option value="${escHtml(k)}" ${k === 'sahih' ? 'selected' : ''}>${escHtml(v.title)}</option>`
+                ).join('');
+                const m = document.getElementById('transferTypeModal');
+                m.classList.remove('hidden'); m.classList.add('flex');
+                lucide.createIcons();
+            },
+
+            closeTransferModal: function() {
+                const m = document.getElementById('transferTypeModal');
+                m.classList.add('hidden'); m.classList.remove('flex');
+            },
+
+            confirmTransferToType: function() {
+                const typeKey = document.getElementById('transferTypeSelect').value;
+                const allTypes = Store.getAllTypes();
+                const book = Store.getBook(this.bookId);
+                const bab = document.getElementById('edBab').value.trim();
+                const arapca = document.getElementById('edArabic').value.trim();
+                const turkce = document.getElementById('edTurkish').value.trim();
+                const not = document.getElementById('edNote').value.trim();
+
+                Store.data.types[typeKey] = Store.data.types[typeKey] || [];
+                Store.data.types[typeKey].unshift({
+                    id: 'ht_' + Date.now(),
+                    arapca,
+                    turkce: turkce + (not ? '\n\nNot: ' + not : ''),
+                    kaynak: `${book?.name || 'Hadis Kitabı'}${bab ? ' — ' + bab : ''}${this.pdfDoc ? ' (S.' + this.pageNum + ')' : ''}`
+                });
+                Store.save();
+                this.closeTransferModal();
+                UI.alert(`Hadis, "${allTypes[typeKey]?.title || typeKey}" bölümüne de aktarıldı!`);
+            },
+
+            renderArchiveList: function() {
+                const box = document.getElementById('studioArchiveList');
+                const book = Store.getBook(this.bookId);
+                if (!box || !book) return;
+                const q = normalizeTr(document.getElementById('studioArchiveSearch')?.value || '');
+                const list = (book.entries || []).filter(e =>
+                    !q || normalizeTr(e.bab).includes(q) || normalizeTr(e.turkce).includes(q) || normalizeTr(e.not).includes(q) || (e.arapca || '').includes(q)
+                );
+
+                if (list.length === 0) {
+                    box.innerHTML = `<div class="text-center text-slate-400 py-12 text-xs italic">Bu kitapta henüz kayıtlı hadis yok. Sol taraftan PDF kırpıp çevirebilir veya editörden elle ekleyebilirsiniz.</div>`;
+                    return;
+                }
+
+                box.innerHTML = list.map(item => `
+                    <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-extrabold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">${escHtml(item.bab || 'Hadis')}</span>
+                                ${item.page ? `<button type="button" onclick="BookStudio.goToPage(${item.page})" class="text-[11px] font-bold text-indigo-600 hover:underline">PDF S.${item.page}</button>` : ''}
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <span class="text-[10px] text-slate-400 mr-1">${escHtml(item.date || '')}</span>
+                                <button type="button" onclick="BookStudio.copyEntry('${item.id}')" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600" title="Kopyala"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
+                                <button type="button" onclick="BookStudio.editEntry('${item.id}')" class="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700" title="Düzenle"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                                <button type="button" onclick="BookStudio.deleteEntry('${item.id}')" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600" title="Sil"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                            </div>
+                        </div>
+                        ${item.arapca ? `<div class="font-arabic text-xl md:text-2xl text-right text-slate-900 leading-loose bg-slate-50/70 p-3 rounded-xl border border-slate-100" dir="rtl" lang="ar">${escHtml(item.arapca)}</div>` : ''}
+                        ${item.turkce ? `<div class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap font-medium">${escHtml(item.turkce)}</div>` : ''}
+                        ${item.not ? `<div class="text-xs text-amber-900 bg-amber-50 border border-amber-200/80 rounded-xl p-2.5 leading-relaxed whitespace-pre-wrap"><b>💡 İzah / Not:</b> ${escHtml(item.not)}</div>` : ''}
+                    </div>`).join('');
+                lucide.createIcons();
+            }
+        };
+
+        /* =========================================================
+           7. ANA UYGULAMA & EKRANLAR (HadisApp)
+           ========================================================= */
+        const HadisApp = {
+            view: 'home', // 'home' | 'types' | 'sihhat' | 'book' | 'myths' | 'comments'
+            selectedType: 'sahih',
+            selectedSihhat: 'buhari',
+            editingMythId: null,
+            editingCommentId: null,
+            editingCustomTypeKey: null,
+
+            navigate: function(view, sub = null) {
+                if (this.view === 'book' && view !== 'book') {
+                    BookStudio.destroyCropper();
+                }
+                this.view = view;
+                if (view === 'types' && sub && Store.getAllTypes()[sub]) this.selectedType = sub;
+                if (view === 'sihhat' && sub && SIHHAT_BOLUMLERI[sub]) this.selectedSihhat = sub;
+                this.render();
+                window.scrollTo(0, 0);
+            },
+
+            goBack: function() {
+                if (this.view !== 'home') {
+                    this.navigate('home');
+                    return;
+                }
+                if (window.parent && window.parent !== window && window.parent.PortalShell) {
+                    window.parent.PortalShell.goHome();
+                } else {
+                    location.href = 'index.html';
+                }
+            },
+
+            addNewBookPrompt: function() {
+                UI.prompt("Yeni Hadis Kitabı Adı (Örn: Sünen-i Tirmizî, Riyâzü's-Sâlihîn):", "Kitap adını yazın...", (name, author) => {
+                    if (!name) return;
+                    const palette = ['teal', 'amber', 'sky', 'rose', 'violet', 'emerald'];
+                    const color = palette[Store.data.books.length % palette.length];
+                    const id = 'book_' + Date.now();
+                    Store.data.books.push({
+                        id,
+                        name,
+                        author: author || 'Hadis Kitabı Çalışma Alanı',
+                        color,
+                        builtin: false,
+                        lastPage: 1,
+                        hasPdf: false,
+                        pdfName: '',
+                        entries: []
+                    });
+                    Store.save();
+                    this.render();
+                }, true);
+            },
+
+            deleteBook: function(ev, bookId) {
+                ev.stopPropagation();
+                const book = Store.getBook(bookId);
+                if (!book) return;
+                UI.confirm(`"${book.name}" kitabını, gömülü PDF'ini ve içindeki tüm notları silmek istiyor musunuz?`, async () => {
+                    await localforage.removeItem('hadis_pdf_' + book.id);
+                    Store.data.books = Store.data.books.filter(b => b.id !== bookId);
+                    Store.save();
+                    this.render();
+                });
+            },
+
+            /* HADİS ÇEŞİTLERİ CRUD */
+            openCustomTypeModal: function(editKey = null) {
+                this.editingCustomTypeKey = editKey;
+                const existing = editKey ? Store.data.customTypes?.[editKey] : null;
+                const titleEl = document.getElementById('customTypeModalTitle');
+                titleEl.innerHTML = `<i data-lucide="${existing ? 'pencil' : 'plus-circle'}" class="w-4 h-4 mr-1.5 text-emerald-600"></i> ${existing ? 'Hadis Çeşidini Düzenle' : 'Yeni Hadis Çeşidi Ekle'}`;
+                document.getElementById('customTypeTitle').value = existing?.title || '';
+                document.getElementById('customTypeBadge').value = existing?.badge || '';
+                document.getElementById('customTypeTanim').value = existing?.tanim || '';
+                document.getElementById('customTypeHukmu').value = existing?.hukmu || '';
+                const m = document.getElementById('customTypeModal');
+                m.classList.remove('hidden'); m.classList.add('flex');
+                lucide.createIcons();
+                setTimeout(() => document.getElementById('customTypeTitle').focus(), 50);
+            },
+
+            closeCustomTypeModal: function() {
+                this.editingCustomTypeKey = null;
+                const m = document.getElementById('customTypeModal');
+                m.classList.add('hidden'); m.classList.remove('flex');
+            },
+
+            saveCustomType: function(ev) {
+                ev.preventDefault();
+                const title = document.getElementById('customTypeTitle').value.trim();
+                const badge = document.getElementById('customTypeBadge').value.trim() || 'Özel Çeşit';
+                const tanim = document.getElementById('customTypeTanim').value.trim();
+                const hukmu = document.getElementById('customTypeHukmu').value.trim();
+                if (!title) return;
+
+                Store.data.customTypes = Store.data.customTypes || {};
+                if (this.editingCustomTypeKey && Store.data.customTypes[this.editingCustomTypeKey]) {
+                    Store.data.customTypes[this.editingCustomTypeKey] = {
+                        ...Store.data.customTypes[this.editingCustomTypeKey],
+                        title, badge, tanim, hukmu
+                    };
+                    this.selectedType = this.editingCustomTypeKey;
+                } else {
+                    const key = 'custom_' + Date.now();
+                    Store.data.customTypes[key] = { title, badge, color: 'emerald', tanim, hukmu, custom: true };
+                    Store.data.types[key] = [];
+                    this.selectedType = key;
+                }
+                Store.save();
+                this.closeCustomTypeModal();
+                this.render();
+            },
+
+            deleteCustomType: function(typeKey) {
+                if (!Store.isCustomType(typeKey)) return;
+                const curTitle = Store.data.customTypes[typeKey]?.title || 'Bu çeşit';
+                const cnt = (Store.data.types[typeKey] || []).length;
+                UI.confirm(`"${curTitle}" çeşidi${cnt > 0 ? ` ve içindeki ${cnt} örnek hadis` : ''} kalıcı olarak silinsin mi?`, () => {
+                    delete Store.data.customTypes[typeKey];
+                    delete Store.data.types[typeKey];
+                    if (this.selectedType === typeKey) this.selectedType = 'sahih';
+                    Store.save();
+                    this.render();
+                });
+            },
+
+            addTypeHadis: function(ev) {
+                ev.preventDefault();
+                const f = ev.target;
+                const arapca = f.arapca.value.trim();
+                const turkce = f.turkce.value.trim();
+                const kaynak = f.kaynak.value.trim();
+                if (!turkce) return;
+                Store.data.types[this.selectedType] = Store.data.types[this.selectedType] || [];
+                Store.data.types[this.selectedType].unshift({ id: 'ht_' + Date.now(), arapca, turkce, kaynak });
+                Store.save();
+                this.render();
+            },
+
+            deleteTypeHadis: function(typeKey, id) {
+                UI.confirm("Bu hadis örneği silinsin mi?", () => {
+                    Store.data.types[typeKey] = (Store.data.types[typeKey] || []).filter(x => x.id !== id);
+                    Store.save();
+                    this.render();
+                });
+            },
+
+            /* SIHHAT ŞARTLARI EKLEME */
+            addSihhatItem: function(ev) {
+                ev.preventDefault();
+                const f = ev.target;
+                const baslik = f.baslik.value.trim();
+                const aciklama = f.aciklama.value.trim();
+                if (!baslik) return;
+                Store.data.sihhatExtra[this.selectedSihhat] = Store.data.sihhatExtra[this.selectedSihhat] || [];
+                Store.data.sihhatExtra[this.selectedSihhat].push({ baslik, aciklama });
+                Store.save();
+                this.render();
+            },
+
+            deleteSihhatItem: function(key, idx) {
+                UI.confirm("Bu madde silinsin mi?", () => {
+                    Store.data.sihhatExtra[key].splice(idx, 1);
+                    Store.save();
+                    this.render();
+                });
+            },
+
+            /* DOĞRULAR VE YANLIŞLAR CRUD */
+            saveMyth: function(ev) {
+                ev.preventDefault();
+                const f = ev.target;
+                const wrong = f.wrong.value.trim();
+                const right = f.right.value.trim();
+                const source = f.source.value.trim();
+                if (!wrong || !right) return;
+
+                if (this.editingMythId) {
+                    const idx = Store.data.myths.findIndex(m => m.id === this.editingMythId);
+                    if (idx !== -1) Store.data.myths[idx] = { ...Store.data.myths[idx], wrong, right, source };
+                    this.editingMythId = null;
+                } else {
+                    Store.data.myths.unshift({ id: 'myth_' + Date.now(), wrong, right, source });
+                }
+                Store.save();
+                this.render();
+            },
+
+            editMyth: function(id) {
+                this.editingMythId = id;
+                this.render();
+                document.getElementById('mythFormBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            },
+
+            deleteMyth: function(id) {
+                UI.confirm("Bu doğru/yanlış kaydı silinsin mi?", () => {
+                    Store.data.myths = Store.data.myths.filter(m => m.id !== id);
+                    if (this.editingMythId === id) this.editingMythId = null;
+                    Store.save();
+                    this.render();
+                });
+            },
+
+            /* YORUMLAR & DERS NOTLARI CRUD */
+            saveComment: function(ev) {
+                ev.preventDefault();
+                const f = ev.target;
+                const title = f.title.value.trim();
+                const tag = f.tag.value;
+                const body = f.body.value.trim();
+                if (!title || !body) return;
+
+                if (this.editingCommentId) {
+                    const idx = Store.data.comments.findIndex(c => c.id === this.editingCommentId);
+                    if (idx !== -1) Store.data.comments[idx] = { ...Store.data.comments[idx], title, tag, body, updatedAt: todayStr() };
+                    this.editingCommentId = null;
+                } else {
+                    Store.data.comments.unshift({ id: 'cmt_' + Date.now(), title, tag, body, date: todayStr() });
+                }
+                Store.save();
+                this.render();
+            },
+
+            editComment: function(id) {
+                this.editingCommentId = id;
+                this.render();
+                document.getElementById('commentFormBox')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            },
+
+            deleteComment: function(id) {
+                UI.confirm("Bu yorum / ders notu silinsin mi?", () => {
+                    Store.data.comments = Store.data.comments.filter(c => c.id !== id);
+                    if (this.editingCommentId === id) this.editingCommentId = null;
+                    Store.save();
+                    this.render();
+                });
+            },
+
+            /* EKRAN ÇİZİMİ */
+            render: function() {
+                const container = document.getElementById('appContainer');
+                const backLbl = document.getElementById('backBtnLabel');
+                const hTitle = document.getElementById('headerTitle');
+                const homeBtn = document.getElementById('homeQuickBtn');
+
+                backLbl.innerText = this.view === 'home' ? 'Ana Sayfa' : 'Geri';
+                homeBtn.classList.toggle('hidden', this.view === 'home');
+                homeBtn.classList.toggle('flex', this.view !== 'home');
+
+                if (this.view === 'home') {
+                    hTitle.innerText = 'Hadis İlmi';
+                    container.innerHTML = this._renderHome();
+                } else if (this.view === 'types') {
+                    hTitle.innerText = 'Hadis Çeşitleri';
+                    container.innerHTML = this._renderTypes();
+                } else if (this.view === 'sihhat') {
+                    hTitle.innerText = 'Sıhhat Şartları & Mertebeler';
+                    container.innerHTML = this._renderSihhat();
+                } else if (this.view === 'book') {
+                    const book = Store.getBook(BookStudio.bookId);
+                    hTitle.innerText = book ? `${book.name} — Çalışma Alanı` : 'Kitap Çalışma Alanı';
+                    container.innerHTML = this._renderBookStudio(book);
+                    BookStudio.renderArchiveList();
+                } else if (this.view === 'myths') {
+                    hTitle.innerText = 'Hadisler Hakkında Doğrular ve Yanlışlar';
+                    container.innerHTML = this._renderMyths();
+                } else if (this.view === 'comments') {
+                    hTitle.innerText = 'Yorumlar & Ders Notları';
+                    container.innerHTML = this._renderComments();
+                }
+
+                lucide.createIcons();
+            },
+
+            _renderHome: function() {
+                const totalTypesCount = Object.values(Store.data.types || {}).reduce((acc, arr) => acc + (arr?.length || 0), 0);
+                const bookColors = {
+                    emerald: 'border-t-emerald-500 bg-emerald-50 text-emerald-700',
+                    indigo: 'border-t-indigo-500 bg-indigo-50 text-indigo-700',
+                    teal: 'border-t-teal-500 bg-teal-50 text-teal-700',
+                    amber: 'border-t-amber-500 bg-amber-50 text-amber-700',
+                    sky: 'border-t-sky-500 bg-sky-50 text-sky-700',
+                    rose: 'border-t-rose-500 bg-rose-50 text-rose-700',
+                    violet: 'border-t-violet-500 bg-violet-50 text-violet-700'
+                };
+
+                const booksHtml = (Store.data.books || []).map(b => {
+                    const c = bookColors[b.color] || bookColors.emerald;
+                    const [borderCls, badgeBg, badgeTxt] = c.split(' ');
+                    return `
+                    <div onclick="BookStudio.open('${b.id}')" class="hadis-card cursor-pointer bg-white rounded-2xl p-5 border-t-4 ${borderCls} border-x border-b border-slate-200 shadow-sm flex flex-col justify-between relative group">
+                        ${!b.builtin ? `<button type="button" onclick="HadisApp.deleteBook(event,'${b.id}')" class="absolute top-3 right-3 p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 opacity-0 group-hover:opacity-100 transition-opacity" title="Kitabı Sil"><i data-lucide="trash-2" class="w-4 h-4"></i></button>` : ''}
+                        <div>
+                            <div class="flex items-center gap-2.5 mb-3">
+                                <div class="w-10 h-10 rounded-xl ${badgeBg} flex items-center justify-center shrink-0">
+                                    <i data-lucide="book-open" class="w-5 h-5 ${badgeTxt}"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="font-bold text-slate-800 text-base truncate">${escHtml(b.name)}</h3>
+                                    <p class="text-[11px] text-slate-500 truncate">${escHtml(b.author || '')}</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 mb-4">
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${b.hasPdf ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">
+                                    ${b.hasPdf ? `📄 PDF Hazır (S.${b.lastPage || 1})` : '📄 PDF Yüklenmedi'}
+                                </span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                                    ${(b.entries || []).length} Kayıtlı Hadis
+                                </span>
+                            </div>
+                        </div>
+                        <div class="text-xs font-bold text-emerald-700 flex items-center pt-2 border-t border-slate-100">
+                            Çalışma Alanını Aç <i data-lucide="arrow-right" class="w-3.5 h-3.5 ml-1"></i>
+                        </div>
+                    </div>`;
+                }).join('');
+
+                return `
+                <div class="max-w-6xl mx-auto w-full px-4 py-6 md:py-8 pb-24 space-y-8">
+                    <!-- 1. USÛL VE TEMEL BİLGİLER -->
+                    <section>
+                        <h2 class="text-xs font-extrabold uppercase tracking-widest text-slate-500 mb-3 flex items-center gap-1.5">
+                            <i data-lucide="scale" class="w-4 h-4 text-emerald-600"></i> 1. Usûl ve Temel Bilgiler (Bağımsız Bölümler)
+                        </h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <button type="button" onclick="HadisApp.navigate('types')" class="hadis-card text-left bg-white rounded-2xl p-5 border-t-4 border-t-teal-500 border-x border-b border-slate-200 shadow-sm flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center shrink-0">
+                                    <i data-lucide="layers" class="w-6 h-6 text-teal-600"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center justify-between gap-2 mb-1">
+                                        <h3 class="text-lg font-bold text-slate-800 font-arabic">Hadis Çeşitleri</h3>
+                                        <span class="text-[10px] font-extrabold bg-teal-100 text-teal-800 px-2 py-0.5 rounded-full">${totalTypesCount} Örnek</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 leading-relaxed">Mütevâtir, Sahih, Hasen, Zayıf ve Mevzû hadislerin kısa tanımları, hükümleri ve örnek kayıtları.</p>
+                                </div>
+                            </button>
+
+                            <button type="button" onclick="HadisApp.navigate('sihhat')" class="hadis-card text-left bg-white rounded-2xl p-5 border-t-4 border-t-emerald-600 border-x border-b border-slate-200 shadow-sm flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center shrink-0">
+                                    <i data-lucide="shield-check" class="w-6 h-6 text-emerald-600"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center justify-between gap-2 mb-1">
+                                        <h3 class="text-lg font-bold text-slate-800 font-arabic">Sıhhat Şartları &amp; Mertebeler</h3>
+                                        <span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Usûl Özeti</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 leading-relaxed">İmam Buhârî ve İmam Müslim’in sıhhat şartları ile Sahih Hadisin 7 mertebesi.</p>
+                                </div>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- 2. HADİS KİTAPLARI (HER KİTABA ÖZEL PDF + ÇEVİRİ ALANI) -->
+                    <section>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <h2 class="text-xs font-extrabold uppercase tracking-widest text-slate-500 flex items-center gap-1.5">
+                                <i data-lucide="library" class="w-4 h-4 text-indigo-600"></i> 2. Hadis Kitapları (Kitaba Özel PDF &amp; Çeviri Alanı)
+                            </h2>
+                            <button type="button" onclick="HadisApp.addNewBookPrompt()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl flex items-center shadow-sm">
+                                <i data-lucide="plus" class="w-3.5 h-3.5 mr-1"></i> Yeni Kitap Ekle
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${booksHtml}
+                            <button type="button" onclick="HadisApp.addNewBookPrompt()" class="hadis-card border-2 border-dashed border-slate-300 hover:border-emerald-400 bg-slate-50/70 hover:bg-emerald-50/40 rounded-2xl p-5 flex flex-col items-center justify-center text-center min-h-[155px] text-slate-500 hover:text-emerald-700 transition-colors">
+                                <div class="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center mb-2 shadow-sm">
+                                    <i data-lucide="book-plus" class="w-5 h-5"></i>
+                                </div>
+                                <span class="text-sm font-bold">Yeni Hadis Kitabı Ekle</span>
+                                <span class="text-[11px] text-slate-400 mt-0.5">Tirmizî, Ebû Dâvûd, Riyâzü’s-Sâlihîn vb.</span>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- 3. TAHKİK & DEĞERLENDİRME -->
+                    <section>
+                        <h2 class="text-xs font-extrabold uppercase tracking-widest text-slate-500 mb-3 flex items-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-amber-600"></i> 3. Tahkik, Doğrular-Yanlışlar ve Yorumlar
+                        </h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <button type="button" onclick="HadisApp.navigate('myths')" class="hadis-card text-left bg-white rounded-2xl p-5 border-t-4 border-t-rose-500 border-x border-b border-slate-200 shadow-sm flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center shrink-0">
+                                    <i data-lucide="check-circle-2" class="w-6 h-6 text-rose-600"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center justify-between gap-2 mb-1">
+                                        <h3 class="text-lg font-bold text-slate-800 font-arabic">Doğrular ve Yanlışlar</h3>
+                                        <span class="text-[10px] font-extrabold bg-rose-100 text-rose-800 px-2 py-0.5 rounded-full">${(Store.data.myths || []).length} Madde</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 leading-relaxed">Hadisler hakkında yanlış bilinen iddialar, uydurma sanılan veya hadis sanılan sözlerin doğruları.</p>
+                                </div>
+                            </button>
+
+                            <button type="button" onclick="HadisApp.navigate('comments')" class="hadis-card text-left bg-white rounded-2xl p-5 border-t-4 border-t-amber-500 border-x border-b border-slate-200 shadow-sm flex items-start gap-4">
+                                <div class="w-12 h-12 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center shrink-0">
+                                    <i data-lucide="message-square-text" class="w-6 h-6 text-amber-600"></i>
+                                </div>
+                                <div class="flex-1 min-w-0">
+                                    <div class="flex items-center justify-between gap-2 mb-1">
+                                        <h3 class="text-lg font-bold text-slate-800 font-arabic">Yorumlar &amp; Ders Notları</h3>
+                                        <span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">${(Store.data.comments || []).length} Not</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 leading-relaxed">Kendi şahsi mülahazalarınızı, hocalardan aldığınız notları ve hadis yorumlarınızı yazıp saklayın.</p>
+                                </div>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- YEDEKLEME ÇUBUĞU -->
+                    <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+                        <div class="text-xs text-slate-500">
+                            <b class="text-slate-700">Veri Yedekleme:</b> Tüm hadis kayıtlarınızı, kitap notlarınızı, doğru-yanlışları ve yorumlarınızı JSON olarak yedekleyebilirsiniz.
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="BackupManager.exportJson()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-bold flex items-center">
+                                <i data-lucide="download" class="w-3.5 h-3.5 mr-1.5"></i> Yedekle (JSON)
+                            </button>
+                            <button type="button" onclick="BackupManager.triggerImport()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center">
+                                <i data-lucide="upload" class="w-3.5 h-3.5 mr-1.5"></i> Yedekten Yükle
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            },
+
+            _renderTypes: function() {
+                const allTypes = Store.getAllTypes();
+                if (!allTypes[this.selectedType]) this.selectedType = 'sahih';
+                const cur = allTypes[this.selectedType] || HADIS_CESITLERI.sahih;
+                const isCustom = Store.isCustomType(this.selectedType);
+                const list = Store.data.types[this.selectedType] || [];
+
+                const pills = Object.entries(allTypes).map(([k, v]) => {
+                    const active = k === this.selectedType;
+                    const cnt = (Store.data.types[k] || []).length;
+                    return `<button type="button" onclick="HadisApp.navigate('types','${escHtml(k)}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all border ${active ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-emerald-50'}">
+                        ${escHtml(v.title)} <span class="ml-1 opacity-75">(${cnt})</span>
+                    </button>`;
+                }).join('');
+
+                const listHtml = list.length === 0
+                    ? `<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-400 text-xs italic">Bu çeşitte henüz örnek hadis eklenmedi. Aşağıdaki formdan ekleyebilir veya kitap çalışma alanından aktarabilirsiniz.</div>`
+                    : list.map(item => `
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
+                            ${item.arapca ? `<div class="font-arabic text-xl md:text-2xl text-right text-slate-900 leading-loose" dir="rtl" lang="ar">${escHtml(item.arapca)}</div>` : ''}
+                            <div class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">${escHtml(item.turkce)}</div>
+                            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                                <span class="text-[11px] font-bold text-emerald-700">${item.kaynak ? 'Kaynak: ' + escHtml(item.kaynak) : ''}</span>
+                                <button type="button" onclick="HadisApp.deleteTypeHadis('${escHtml(this.selectedType)}','${escHtml(item.id)}')" class="text-xs font-bold text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg">Sil</button>
+                            </div>
+                        </div>`).join('');
+
+                return `
+                <div class="max-w-4xl mx-auto w-full px-4 py-6 pb-24 space-y-5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        ${pills}
+                        <button type="button" onclick="HadisApp.openCustomTypeModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all border border-dashed border-emerald-400 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 flex items-center gap-1 shadow-sm">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> Yeni Çeşit Ekle
+                        </button>
+                    </div>
+
+                    <!-- Tanım ve Hüküm Kartı (Sade & Net) -->
+                    <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                            <h2 class="text-xl font-bold font-arabic text-emerald-900">${escHtml(cur.title)}</h2>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">${escHtml(cur.badge || 'Özel Çeşit')}</span>
+                                ${isCustom ? `
+                                    <button type="button" onclick="HadisApp.openCustomTypeModal('${escHtml(this.selectedType)}')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200">Düzenle</button>
+                                    <button type="button" onclick="HadisApp.deleteCustomType('${escHtml(this.selectedType)}')" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200">Sil</button>
+                                ` : ''}
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block mb-1">Kısa Tanımı</span>
+                                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">${cur.tanim ? escHtml(cur.tanim) : '<span class="italic text-slate-400">Henüz tanım eklenmedi.</span>'}</p>
+                            </div>
+                            <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 block mb-1">Hükmü</span>
+                                <p class="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium whitespace-pre-wrap">${cur.hukmu ? escHtml(cur.hukmu) : '<span class="italic text-slate-400 font-normal">Henüz hüküm eklenmedi.</span>'}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Örnek Hadisler -->
+                    <div class="space-y-3">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Örnek Hadisler (${list.length})</h3>
+                        ${listHtml}
+                    </div>
+
+                    <!-- Yeni Örnek Ekle -->
+                    <form onsubmit="HadisApp.addTypeHadis(event)" class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 sm:p-5 space-y-3">
+                        <h4 class="text-xs font-extrabold text-emerald-900 uppercase tracking-wider">+ ${escHtml(cur.title)} Örneği Ekle</h4>
+                        <textarea name="arapca" rows="2" dir="rtl" placeholder="Arapça metin (isteğe bağlı)" class="font-arabic text-xl w-full px-3 py-2 rounded-xl border border-slate-300 bg-white outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                        <textarea name="turkce" rows="3" required placeholder="Türkçe anlamı ve kısa not..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" name="kaynak" required placeholder="Kaynak (Örn: Buhârî, Bed’ü’l-Vahy, 1)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-xl text-xs font-bold shadow">Örneği Kaydet</button>
+                        </div>
+                    </form>
+                </div>`;
+            },
+
+            _renderSihhat: function() {
+                const cur = SIHHAT_BOLUMLERI[this.selectedSihhat] || SIHHAT_BOLUMLERI.buhari;
+                const extras = Store.data.sihhatExtra[this.selectedSihhat] || [];
+
+                const pills = Object.entries(SIHHAT_BOLUMLERI).map(([k, v]) => {
+                    const active = k === this.selectedSihhat;
+                    return `<button type="button" onclick="HadisApp.navigate('sihhat','${k}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all border ${active ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-emerald-50'}">
+                        ${escHtml(v.ad)}
+                    </button>`;
+                }).join('');
+
+                const cardHtml = (b, a, delBtn = '') => `
+                    <details class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm" open>
+                        <summary class="cursor-pointer font-bold text-sm text-slate-800">${escHtml(b)}</summary>
+                        <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed whitespace-pre-wrap">${escHtml(a || '—')}</p>
+                        ${delBtn}
+                    </details>`;
+
+                return `
+                <div class="max-w-4xl mx-auto w-full px-4 py-6 pb-24 space-y-5">
+                    <div class="flex flex-wrap gap-2">${pills}</div>
+                    <div>
+                        <h2 class="text-xl font-bold font-arabic text-emerald-900">${escHtml(cur.ad)}</h2>
+                        <p class="text-xs text-slate-500">${escHtml(cur.alt)}</p>
+                    </div>
+                    ${this.selectedSihhat !== 'mertebe' ? `
+                        <div class="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl p-3 text-xs leading-relaxed">
+                            ℹ️ Buhârî ve Müslim şartlarını ayrı bir liste hâlinde yazmamıştır; aşağıdakiler hadis âlimlerinin eserlerinden çıkardığı temel şartlardır.
+                        </div>` : ''}
+                    <div class="space-y-3">
+                        ${cur.maddeler.map(m => cardHtml(m[0], m[1])).join('')}
+                        ${extras.map((x, idx) => cardHtml(x.baslik, x.aciklama, `<div class="mt-2 pt-2 border-t border-slate-100 text-right"><button type="button" onclick="HadisApp.deleteSihhatItem('${this.selectedSihhat}',${idx})" class="text-xs font-bold text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg">Sil</button></div>`)).join('')}
+                    </div>
+
+                    <form onsubmit="HadisApp.addSihhatItem(event)" class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4 space-y-2.5">
+                        <h4 class="text-xs font-extrabold text-emerald-900 uppercase tracking-wider">+ Kendi Notunu / Şart Maddeni Ekle</h4>
+                        <input type="text" name="baslik" required placeholder="Başlık..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                        <textarea name="aciklama" rows="2" placeholder="Açıklama..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow">Madde Ekle</button>
+                    </form>
+                </div>`;
+            },
+
+            _renderBookStudio: function(book) {
+                if (!book) return `<div class="p-10 text-center text-slate-500">Kitap bulunamadı.</div>`;
+
+                return `
+                <div class="flex-1 flex flex-col lg:flex-row lg:h-[calc(100vh-3.5rem)] lg:overflow-hidden">
+                    <!-- SOL SÜTUN: KİTABA ÖZEL PDF / GÖRSEL OKUYUCU & KIRPMA -->
+                    <section class="w-full lg:w-1/2 bg-slate-200 flex flex-col border-b lg:border-b-0 lg:border-r border-slate-300 h-[560px] lg:h-full shrink-0">
+                        <!-- PDF Kontrol Barı -->
+                        <div class="bg-white border-b border-slate-300 p-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span id="studioPdfName" class="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg truncate max-w-[170px]">
+                                    ${escHtml(book.pdfName || 'PDF Yüklenmedi')}
+                                </span>
+                                <div id="pdfPageControls" class="hidden flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
+                                    <button type="button" onclick="BookStudio.prevPage()" class="p-1 hover:bg-white rounded text-slate-700"><i data-lucide="chevron-left" class="w-4 h-4"></i></button>
+                                    <span class="text-xs font-bold text-slate-600">
+                                        <input type="number" id="pdfPageInput" value="${book.lastPage || 1}" min="1" onchange="BookStudio.goToPage(this.value)" class="w-12 text-center border border-slate-300 rounded p-0.5 bg-white">
+                                        / <span id="pdfPageCount">?</span>
+                                    </span>
+                                    <button type="button" onclick="BookStudio.nextPage()" class="p-1 hover:bg-white rounded text-slate-700"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-1.5">
+                                <label class="cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1.5 rounded-lg text-xs font-bold flex items-center shadow-sm">
+                                    <i data-lucide="file-up" class="w-3.5 h-3.5 mr-1"></i> PDF / Görsel Göm
+                                    <input type="file" class="hidden" accept="application/pdf,image/*" onchange="BookStudio.uploadPdfOrImage(event)">
+                                </label>
+                                ${book.hasPdf ? `<button type="button" onclick="BookStudio.removePdf()" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200" title="PDF'i Kaldır"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>` : ''}
+                            </div>
+                        </div>
+
+                        <!-- PDF / Cropper Alanı -->
+                        <div class="flex-1 overflow-auto bg-slate-300/60 p-3 flex items-start justify-center relative">
+                            <div id="pdfPlaceholder" class="text-center text-slate-500 mt-16 px-4 max-w-sm">
+                                <i data-lucide="book-open-check" class="w-14 h-14 mx-auto mb-3 text-slate-400"></i>
+                                <p class="font-bold text-sm text-slate-700 mb-1">${escHtml(book.name)} PDF Alanı</p>
+                                <p class="text-xs text-slate-500 leading-relaxed">Yukarıdaki <b>"PDF / Görsel Göm"</b> butonundan bu kitabın PDF dosyasını seçin. Bir kez yüklediğinizde bu cihaza gömülür ve her girdiğinizde kaldığınız sayfadan açılır.</p>
+                            </div>
+                            <canvas id="hadisPdfCanvas" class="hidden"></canvas>
+                            <div class="relative inline-block">
+                                <img id="studioSourceImg" class="hidden max-w-full" src="" alt="Kitap Sayfası">
+                            </div>
+                        </div>
+
+                        <!-- Kırp & Çevir Butonları -->
+                        <div class="p-2.5 bg-white border-t border-slate-300 grid grid-cols-1 sm:grid-cols-2 gap-2 shrink-0">
+                            <button type="button" onclick="BookStudio.translateSelection(false)" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow flex items-center justify-center">
+                                <i data-lucide="scan-line" class="w-4 h-4 mr-1.5"></i> Seçili Alanı Çevir (Hızlı)
+                            </button>
+                            <button type="button" onclick="BookStudio.translateSelection(true)" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs shadow flex items-center justify-center">
+                                <i data-lucide="layers" class="w-4 h-4 mr-1.5"></i> Detaylı Çevir (+ Kırık Mana)
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- SAĞ SÜTUN: DÜZENLENEBİLİR ÇEVİRİ EDİTÖRÜ & KİTAP ARŞİVİ -->
+                    <section class="w-full lg:w-1/2 bg-slate-50 flex flex-col lg:h-full min-h-[560px]">
+                        <div class="flex bg-white border-b border-slate-200 shrink-0">
+                            <button type="button" id="studioTabEditor" onclick="BookStudio.switchTab('editor')" class="flex-1 py-2.5 text-xs font-bold text-emerald-700 border-b-2 border-emerald-600 bg-white flex items-center justify-center">
+                                <i data-lucide="pencil-line" class="w-4 h-4 mr-1.5"></i> Çeviri &amp; Düzenleme
+                            </button>
+                            <button type="button" id="studioTabArchive" onclick="BookStudio.switchTab('archive')" class="flex-1 py-2.5 text-xs font-medium text-slate-500 hover:bg-slate-50 flex items-center justify-center">
+                                <i data-lucide="archive" class="w-4 h-4 mr-1.5"></i> Kitap Kayıtları (<span id="studioArchiveCount">${(book.entries || []).length}</span>)
+                            </button>
+                        </div>
+
+                        <!-- SEKME 1: EDİTÖR -->
+                        <div id="studioEditorPane" class="flex-1 overflow-y-auto p-4 pb-20 space-y-3 relative">
+                            <div id="studioTranslateLoader" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center gap-2.5 text-emerald-800 text-xs font-bold">
+                                <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> Yapay zeka seçili hadisi okuyup tercüme ediyor...
+                            </div>
+
+                            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+                                <div class="flex items-center justify-between gap-2">
+                                    <label class="text-[11px] font-extrabold text-slate-500 uppercase">Bab / Hadis No / Başlık</label>
+                                    <button type="button" onclick="BookStudio.clearEditor()" class="text-[11px] font-bold text-slate-400 hover:text-rose-600">Temizle</button>
+                                </div>
+                                <input type="text" id="edBab" placeholder="Örn: İman Babı, Hadis No: 1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-emerald-500">
+
+                                <div>
+                                    <label class="block text-[11px] font-extrabold text-slate-500 uppercase mb-1">Arapça Harekeli Metin (Üzerinde Oynayabilirsiniz)</label>
+                                    <textarea id="edArabic" rows="3" dir="rtl" lang="ar" placeholder="Çeviri yapıldığında buraya gelir veya elle yazabilirsiniz..." class="font-arabic text-xl md:text-2xl w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50/50 outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-extrabold text-slate-500 uppercase mb-1">Türkçe Tercüme</label>
+                                    <textarea id="edTurkish" rows="4" placeholder="Hadisin Türkçe tercümesi..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm leading-relaxed outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                                </div>
+
+                                <div>
+                                    <label class="block text-[11px] font-extrabold text-slate-500 uppercase mb-1">Kısa Şerh / Kendi Ders Notun</label>
+                                    <textarea id="edNote" rows="3" placeholder="Hadisle ilgili şerh, hüküm veya kendi notlarınız..." class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-amber-50/40 text-xs sm:text-sm leading-relaxed outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                                </div>
+
+                                <!-- İsteğe Bağlı Kırık Mana Alanı -->
+                                <div id="edWordsWrap" class="hidden pt-2 border-t border-slate-100">
+                                    <span class="block text-[10px] font-extrabold text-indigo-600 uppercase mb-2">Kelime Kelime Kırık Mana</span>
+                                    <div id="edWordsBox" class="text-right" dir="rtl"></div>
+                                </div>
+
+                                <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">
+                                    <button type="button" onclick="BookStudio.saveEntry()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs shadow flex items-center justify-center">
+                                        <i data-lucide="save" class="w-4 h-4 mr-1.5"></i> Bu Kitaba Kaydet
+                                    </button>
+                                    <button type="button" onclick="BookStudio.openTransferModal()" class="bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 font-bold py-2.5 px-3.5 rounded-xl text-xs flex items-center justify-center">
+                                        <i data-lucide="send" class="w-3.5 h-3.5 mr-1.5"></i> Hadis Çeşitlerine Aktar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SEKME 2: KİTAP ARŞİVİ -->
+                        <div id="studioArchivePane" class="hidden flex-1 overflow-y-auto p-4 pb-20 space-y-3">
+                            <div class="relative">
+                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                                <input type="text" id="studioArchiveSearch" oninput="BookStudio.renderArchiveList()" placeholder="Bu kitapta kayıtlı hadislerde ara..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 bg-white text-xs outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div id="studioArchiveList" class="space-y-3"></div>
+                        </div>
+                    </section>
+                </div>`;
+            },
+
+            _renderMyths: function() {
+                const editObj = this.editingMythId ? Store.data.myths.find(m => m.id === this.editingMythId) : null;
+                const list = Store.data.myths || [];
+
+                const cards = list.length === 0
+                    ? `<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-400 text-xs italic">Henüz kayıt yok.</div>`
+                    : list.map(m => `
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div class="bg-rose-50/80 border border-rose-200 rounded-xl p-3.5">
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-700 flex items-center mb-1">
+                                        <i data-lucide="x-circle" class="w-3.5 h-3.5 mr-1"></i> Yanlış Bilinen / İddia
+                                    </span>
+                                    <p class="text-xs sm:text-sm font-semibold text-rose-950 leading-relaxed whitespace-pre-wrap">${escHtml(m.wrong)}</p>
+                                </div>
+                                <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3.5">
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 flex items-center mb-1">
+                                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5 mr-1"></i> Doğrusu &amp; İzahı
+                                    </span>
+                                    <p class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-wrap">${escHtml(m.right)}</p>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                                <span class="text-[11px] font-bold text-slate-500">${m.source ? 'Kaynak: ' + escHtml(m.source) : ''}</span>
+                                <div class="flex gap-1.5">
+                                    <button type="button" onclick="HadisApp.editMyth('${m.id}')" class="text-xs font-bold text-amber-700 hover:bg-amber-50 px-2.5 py-1 rounded-lg">Düzenle</button>
+                                    <button type="button" onclick="HadisApp.deleteMyth('${m.id}')" class="text-xs font-bold text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg">Sil</button>
+                                </div>
+                            </div>
+                        </div>`).join('');
+
+                return `
+                <div class="max-w-4xl mx-auto w-full px-4 py-6 pb-24 space-y-5">
+                    <form id="mythFormBox" onsubmit="HadisApp.saveMyth(event)" class="bg-white border-2 border-rose-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-700">
+                                ${editObj ? '✏️ Kaydı Düzenle' : '+ Yeni Doğru / Yanlış Maddesi Ekle'}
+                            </h3>
+                            ${editObj ? `<button type="button" onclick="HadisApp.editingMythId=null; HadisApp.render()" class="text-xs font-bold text-slate-500">Vazgeç</button>` : ''}
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <textarea name="wrong" rows="3" required placeholder="❌ Yanlış bilinen söz veya iddia..." class="w-full px-3 py-2 rounded-xl border border-rose-200 bg-rose-50/40 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-rose-500">${escHtml(editObj?.wrong || '')}</textarea>
+                            <textarea name="right" rows="3" required placeholder="✅ Doğrusu ve ilmi izahı..." class="w-full px-3 py-2 rounded-xl border border-emerald-200 bg-emerald-50/40 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-emerald-500">${escHtml(editObj?.right || '')}</textarea>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" name="source" value="${escHtml(editObj?.source || '')}" placeholder="Kaynak / Kitap (isteğe bağlı)" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm outline-none focus:ring-2 focus:ring-emerald-500">
+                            <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-xl text-xs font-bold shadow">${editObj ? 'Güncelle' : 'Kaydet'}</button>
+                        </div>
+                    </form>
+
+                    <div class="space-y-3">${cards}</div>
+                </div>`;
+            },
+
+            _renderComments: function() {
+                const editObj = this.editingCommentId ? Store.data.comments.find(c => c.id === this.editingCommentId) : null;
+                const list = Store.data.comments || [];
+                const tags = ['Genel', 'Sahîh-i Buhârî', 'Sahîh-i Müslim', 'Hadis Usûlü', 'Sohbet / Ders Notu'];
+
+                const cards = list.length === 0
+                    ? `<div class="bg-white border border-slate-200 rounded-2xl p-8 text-center text-slate-400 text-xs italic">Henüz yorum veya ders notu yazmadınız. Yukarıdan ilk notunuzu ekleyebilirsiniz.</div>`
+                    : list.map(c => `
+                        <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-2">
+                            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">${escHtml(c.tag || 'Genel')}</span>
+                                    <h3 class="font-bold text-slate-800 text-sm sm:text-base">${escHtml(c.title)}</h3>
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-[10px] text-slate-400">${escHtml(c.updatedAt || c.date || '')}</span>
+                                    <button type="button" onclick="HadisApp.editComment('${c.id}')" class="text-xs font-bold text-amber-700 hover:bg-amber-50 px-2 py-1 rounded-lg">Düzenle</button>
+                                    <button type="button" onclick="HadisApp.deleteComment('${c.id}')" class="text-xs font-bold text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg">Sil</button>
+                                </div>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-wrap">${escHtml(c.body)}</p>
+                        </div>`).join('');
+
+                return `
+                <div class="max-w-4xl mx-auto w-full px-4 py-6 pb-24 space-y-5">
+                    <form id="commentFormBox" onsubmit="HadisApp.saveComment(event)" class="bg-white border-2 border-amber-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-800">
+                                ${editObj ? '✏️ Yorumu / Notu Düzenle' : '+ Yeni Yorum veya Ders Notu Yaz'}
+                            </h3>
+                            ${editObj ? `<button type="button" onclick="HadisApp.editingCommentId=null; HadisApp.render()" class="text-xs font-bold text-slate-500">Vazgeç</button>` : ''}
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                            <input type="text" name="title" required value="${escHtml(editObj?.title || '')}" placeholder="Başlık (Örn: Niyet Hadisi Üzerine Düşünceler)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold outline-none focus:ring-2 focus:ring-amber-500">
+                            <select name="tag" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 outline-none">
+                                ${tags.map(t => `<option value="${t}" ${editObj?.tag === t ? 'selected' : ''}>${t}</option>`).join('')}
+                            </select>
+                        </div>
+                        <textarea name="body" rows="4" required placeholder="Yorumunuzu, değerlendirmenizi veya ders notunuzu buraya yazın..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm leading-relaxed outline-none focus:ring-2 focus:ring-amber-500">${escHtml(editObj?.body || '')}</textarea>
+                        <div class="flex justify-end">
+                            <button type="submit" class="bg-amber-600 hover:bg-amber-700 text-white px-5 py-2 rounded-xl text-xs font-bold shadow">${editObj ? 'Güncelle' : 'Yorumu Kaydet'}</button>
+                        </div>
+                    </form>
+
+                    <div class="space-y-3">${cards}</div>
+                </div>`;
+            }
+        };
+
+        /* =========================================================
+           8. SESLİ HOCA KOMUT KÖPRÜSÜ (window.HocaBridge)
+           ========================================================= */
+        window.HocaBridge = {
+            getContext: function() {
+                return {
+                    activeModule: 'hadis',
+                    view: HadisApp.view,
+                    selectedType: HadisApp.selectedType,
+                    selectedSihhat: HadisApp.selectedSihhat,
+                    activeBook: HadisApp.view === 'book' ? Store.getBook(BookStudio.bookId)?.name : null,
+                    books: (Store.data.books || []).map(b => `${b.name} (${(b.entries || []).length} kayıt)`),
+                    sections: ['home', 'types (mutevatir/sahih/hasen/zayif/mevzu)', 'sihhat (buhari/muslim/mertebe)', 'myths (dogrular-yanlislar)', 'comments (yorumlar)']
+                };
+            },
+            execute: async function(action, args = {}) {
+                const q = normalizeTr(args.text || args.extra || args.bookName || '');
+                if (action === 'openSection' || action === 'openBook') {
+                    if (!q || q.includes('ana')) { HadisApp.navigate('home'); return { ok: true, message: 'Hadis ana ekranı açıldı.' }; }
+                    if (q.includes('yanlis') || q.includes('dogru')) { HadisApp.navigate('myths'); return { ok: true, message: 'Doğrular ve Yanlışlar bölümü açıldı.' }; }
+                    if (q.includes('yorum') || q.includes('not')) { HadisApp.navigate('comments'); return { ok: true, message: 'Yorumlar ve Ders Notları bölümü açıldı.' }; }
+
+                    // Önce hadis çeşitlerine bak
+                    const allTypes = Store.getAllTypes();
+                    const typeHit = Object.keys(allTypes).find(k => q.includes(k) || q.includes(normalizeTr(allTypes[k].title))) || (q.includes('uydurma') ? 'mevzu' : null);
+                    if (typeHit) {
+                        HadisApp.navigate('types', typeHit);
+                        return { ok: true, message: `${allTypes[typeHit].title} açıldı.`, tanim: allTypes[typeHit].tanim, hukmu: allTypes[typeHit].hukmu };
+                    }
+                    if (q.includes('cesit')) { HadisApp.navigate('types'); return { ok: true, message: 'Hadis Çeşitleri açıldı.' }; }
+
+                    // Kitap arama (Buhârî kitabı, Müslim kitabı vb.)
+                    if (q.includes('kitap') || q.includes('pdf') || action === 'openBook') {
+                        const b = (Store.data.books || []).find(x => normalizeTr(x.name).includes(q) || q.includes(normalizeTr(x.name).replace('sahihi', '')));
+                        if (b) { BookStudio.open(b.id); return { ok: true, message: `${b.name} çalışma alanı açıldı.` }; }
+                    }
+
+                    // Sıhhat şartları
+                    const sihHit = Object.keys(SIHHAT_BOLUMLERI).find(k => q.includes(k));
+                    if (sihHit) { HadisApp.navigate('sihhat', sihHit); return { ok: true, message: `${SIHHAT_BOLUMLERI[sihHit].ad} açıldı.` }; }
+                    if (q.includes('sihhat') || q.includes('sart')) { HadisApp.navigate('sihhat'); return { ok: true, message: 'Sıhhat Şartları açıldı.' }; }
+
+                    // Genel kitap adı eşleşmesi
+                    const bookFallback = (Store.data.books || []).find(x => normalizeTr(x.name).includes(q));
+                    if (bookFallback) { BookStudio.open(bookFallback.id); return { ok: true, message: `${bookFallback.name} çalışma alanı açıldı.` }; }
+
+                    return { ok: false, message: 'Hadis modülünde istenen bölüm bulunamadı.' };
+                }
+                return { ok: false, message: `Hadis modülünde bilinmeyen komut: ${action}` };
+            }
+        };
+
+        /* YAMA DESTEĞİ */
+        function runSavedModulePatches() {
+            try {
+                const list = JSON.parse(localStorage.getItem('islami_patches_hadis') || '[]');
+                list.forEach(p => { try { (new Function(p.code))(); } catch (e) {} });
+            } catch (e) {}
+        }
+
+        window.onload = () => {
+            Store.init();
+            HadisApp.render();
+            runSavedModulePatches();
+        };
+    </script>
+</body>
+</html>

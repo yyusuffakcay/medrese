@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tecvit İlmi Modülü | Medresey-i Hümeyra</title>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; overflow-x: hidden; background-color: #f8fafc; }
+        .font-arabic { font-family: 'Amiri', serif; }
+
+        /* Özel Kaydırma Çubuğu */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        .harf-kutu {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        .harf-kutu:hover, .harf-kutu.active {
+            transform: scale(1.04);
+            border-color: #f59e0b;
+            background-color: #fffbeb;
+            box-shadow: 0 8px 14px -3px rgba(245, 158, 11, 0.18);
+        }
+
+        .chat-bubble-user { background-color: #d1fae5; border-bottom-right-radius: 4px; }
+        .chat-bubble-ai { background-color: #f1f5f9; border-bottom-left-radius: 4px; }
+
+        .rich-desc b, .rich-desc strong { color: #0f172a; }
+        .rich-desc ul { list-style-type: disc; margin-left: 1.5rem; margin-top: 0.5rem; margin-bottom: 0.5rem; }
+        .rich-desc li { margin-bottom: 0.25rem; }
+        .rich-desc .arabic-inline { font-family: 'Amiri', serif; font-size: 1.3rem; color: #047857; margin: 0 4px; font-weight: 700; }
+            /* A4 çalışma kâğıdı */
+        #yazdirAlani { display: none; }
+        @media print {
+            @page { size: A4 portrait; margin: 12mm; }
+            html, body { height: auto !important; min-height: 0 !important; overflow: visible !important; display: block !important; background: #fff !important; margin: 0 !important; }
+            body > *:not(#yazdirAlani) { display: none !important; }
+            #yazdirAlani { display: block !important; }
+            .a4-sayfa { break-after: page; page-break-after: always; }
+            .a4-sayfa:last-child { break-after: auto; page-break-after: auto; }
+            .a4-baslik { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #000; padding-bottom: 2mm; margin-bottom: 4mm; color: #000; font-weight: 700; font-size: 13pt; }
+            .a4-izgara { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 59mm; gap: 3mm; }
+            .a4-kutu { border: 1.5px solid #333; border-radius: 3mm; display: flex; flex-direction: column; align-items: center; padding: 2mm 3mm; break-inside: avoid; overflow: hidden; }
+            .a4-hece { flex: 1; display: flex; align-items: center; justify-content: center; font-family: 'Amiri', serif; font-weight: 700; font-size: 34pt; line-height: 1.8; white-space: nowrap; color: #000; }
+            .a4-satir { width: 100%; height: 10mm; border-bottom: 1px dashed #777; }
+        }
+        .hece.secili { background-color:#064e3b; color:#fde68a; border-color:#f59e0b; }
+    </style>
+    <!-- Tailwind CSS (derlenmiş) -->
+    <style>*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block}audio,canvas,embed,iframe,img,object,svg,video{vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.\!container{width:100%!important}.container{width:100%}@media (min-width:640px){.\!container{max-width:640px!important}.container{max-width:640px}}@media (min-width:768px){.\!container{max-width:768px!important}.container{max-width:768px}}@media (min-width:1024px){.\!container{max-width:1024px!important}.container{max-width:1024px}}@media (min-width:1280px){.\!container{max-width:1280px!important}.container{max-width:1280px}}@media (min-width:1536px){.\!container{max-width:1536px!important}.container{max-width:1536px}}.visible{visibility:visible}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.bottom-\[-20px\]{bottom:-20px}.left-2{left:.5rem}.left-3{left:.75rem}.right-2{right:.5rem}.right-\[-20px\]{right:-20px}.top-1{top:.25rem}.top-2\.5{top:.625rem}.top-4{top:1rem}.z-10{z-index:10}.z-20{z-index:20}.z-\[150\]{z-index:150}.z-\[200\]{z-index:200}.z-\[300\]{z-index:300}.mx-1{margin-left:.25rem;margin-right:.25rem}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}.mb-5{margin-bottom:1.25rem}.mb-6{margin-bottom:1.5rem}.mb-8{margin-bottom:2rem}.ml-2\.5{margin-left:.625rem}.mr-1{margin-right:.25rem}.mr-1\.5{margin-right:.375rem}.mr-2{margin-right:.5rem}.mr-2\.5{margin-right:.625rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-4{margin-top:1rem}.line-clamp-2{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2}.block{display:block}.inline{display:inline}.flex{display:flex}.grid{display:grid}.contents{display:contents}.hidden{display:none}.h-14{height:3.5rem}.h-2{height:.5rem}.h-20{height:5rem}.h-3{height:.75rem}.h-3\.5{height:.875rem}.h-32{height:8rem}.h-4{height:1rem}.h-40{height:10rem}.h-44{height:11rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-\[calc\(100vh-8rem\)\]{height:calc(100vh - 8rem)}.h-auto{height:auto}.h-full{height:100%}.h-screen{height:100vh}.min-h-\[500px\]{min-height:500px}.w-3{width:.75rem}.w-3\.5{width:.875rem}.w-4{width:1rem}.w-40{width:10rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-8{width:2rem}.w-auto{width:auto}.w-full{width:100%}.w-max{width:-moz-max-content;width:max-content}.w-px{width:1px}.max-w-4xl{max-width:56rem}.max-w-5xl{max-width:64rem}.max-w-6xl{max-width:72rem}.max-w-\[88\%\]{max-width:88%}.max-w-full{max-width:100%}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.rotate-180{--tw-rotate:180deg}.rotate-180,.scale-95{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.scale-95{--tw-scale-x:.95;--tw-scale-y:.95}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes spin{to{transform:rotate(1turn)}}.animate-spin{animation:spin 1s linear infinite}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid-cols-7{grid-template-columns:repeat(7,minmax(0,1fr))}.flex-row{flex-direction:row}.flex-row-reverse{flex-direction:row-reverse}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-6{gap:1.5rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.space-y-8>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(2rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(2rem*var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-pre-wrap{white-space:pre-wrap}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.rounded-tl-none{border-top-left-radius:0}.rounded-tr-none{border-top-right-radius:0}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138/var(--tw-border-opacity,1))}.border-amber-500{--tw-border-opacity:1;border-color:rgb(245 158 11/var(--tw-border-opacity,1))}.border-amber-500\/30{border-color:rgba(245,158,11,.3)}.border-amber-500\/40{border-color:rgba(245,158,11,.4)}.border-emerald-100{--tw-border-opacity:1;border-color:rgb(209 250 229/var(--tw-border-opacity,1))}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208/var(--tw-border-opacity,1))}.border-emerald-300{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}.border-emerald-500{--tw-border-opacity:1;border-color:rgb(16 185 129/var(--tw-border-opacity,1))}.border-indigo-100{--tw-border-opacity:1;border-color:rgb(224 231 255/var(--tw-border-opacity,1))}.border-rose-100{--tw-border-opacity:1;border-color:rgb(255 228 230/var(--tw-border-opacity,1))}.border-rose-200{--tw-border-opacity:1;border-color:rgb(254 205 211/var(--tw-border-opacity,1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249/var(--tw-border-opacity,1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225/var(--tw-border-opacity,1))}.border-slate-600\/50{border-color:rgba(71,85,105,.5)}.border-transparent{border-color:transparent}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235/var(--tw-bg-opacity,1))}.bg-amber-600{--tw-bg-opacity:1;background-color:rgb(217 119 6/var(--tw-bg-opacity,1))}.bg-black\/60{background-color:rgba(0,0,0,.6)}.bg-emerald-100{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129/var(--tw-bg-opacity,1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105/var(--tw-bg-opacity,1))}.bg-emerald-700{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.bg-indigo-50\/50{background-color:rgba(238,242,255,.5)}.bg-rose-50{--tw-bg-opacity:1;background-color:rgb(255 241 242/var(--tw-bg-opacity,1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72/var(--tw-bg-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-slate-50\/50{background-color:rgba(248,250,252,.5)}.bg-slate-50\/90{background-color:rgba(248,250,252,.9)}.bg-slate-700{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59/var(--tw-bg-opacity,1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/10{background-color:hsla(0,0%,100%,.1)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-gradient-stops))}.from-amber-100{--tw-gradient-from:#fef3c7 var(--tw-gradient-from-position);--tw-gradient-to:hsla(48,96%,89%,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-amber-200{--tw-gradient-from:#fde68a var(--tw-gradient-from-position);--tw-gradient-to:hsla(48,97%,77%,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-emerald-700{--tw-gradient-from:#047857 var(--tw-gradient-from-position);--tw-gradient-to:rgba(4,120,87,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.from-slate-900{--tw-gradient-from:#0f172a var(--tw-gradient-from-position);--tw-gradient-to:rgba(15,23,42,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.via-amber-950\/80{--tw-gradient-to:rgba(69,26,3,0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),rgba(69,26,3,.8) var(--tw-gradient-via-position),var(--tw-gradient-to)}.to-amber-500{--tw-gradient-to:#f59e0b var(--tw-gradient-to-position)}.to-orange-50{--tw-gradient-to:#fff7ed var(--tw-gradient-to-position)}.to-slate-800{--tw-gradient-to:#1e293b var(--tw-gradient-to-position)}.to-teal-700{--tw-gradient-to:#0f766e var(--tw-gradient-to-position)}.bg-clip-text{-webkit-background-clip:text;background-clip:text}.p-1\.5{padding:.375rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-8{padding-top:2rem;padding-bottom:2rem}.pb-2{padding-bottom:.5rem}.pb-20{padding-bottom:5rem}.pb-3{padding-bottom:.75rem}.pl-9{padding-left:2.25rem}.pr-3{padding-right:.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-6xl{font-size:3.75rem;line-height:1}.text-7xl{font-size:4.5rem;line-height:1}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-loose{line-height:2}.leading-relaxed{line-height:1.625}.tracking-wide{letter-spacing:.025em}.tracking-wider{letter-spacing:.05em}.tracking-widest{letter-spacing:.1em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77/var(--tw-text-opacity,1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11/var(--tw-text-opacity,1))}.text-amber-500\/10{color:rgba(245,158,11,.1)}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-amber-700{--tw-text-opacity:1;color:rgb(180 83 9/var(--tw-text-opacity,1))}.text-emerald-100{--tw-text-opacity:1;color:rgb(209 250 229/var(--tw-text-opacity,1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208/var(--tw-text-opacity,1))}.text-emerald-500{--tw-text-opacity:1;color:rgb(16 185 129/var(--tw-text-opacity,1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105/var(--tw-text-opacity,1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70/var(--tw-text-opacity,1))}.text-emerald-950{--tw-text-opacity:1;color:rgb(2 44 34/var(--tw-text-opacity,1))}.text-indigo-500{--tw-text-opacity:1;color:rgb(99 102 241/var(--tw-text-opacity,1))}.text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229/var(--tw-text-opacity,1))}.text-indigo-800{--tw-text-opacity:1;color:rgb(55 48 163/var(--tw-text-opacity,1))}.text-rose-500{--tw-text-opacity:1;color:rgb(244 63 94/var(--tw-text-opacity,1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72/var(--tw-text-opacity,1))}.text-rose-700{--tw-text-opacity:1;color:rgb(190 18 60/var(--tw-text-opacity,1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225/var(--tw-text-opacity,1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105/var(--tw-text-opacity,1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85/var(--tw-text-opacity,1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.text-transparent{color:transparent}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.opacity-0{opacity:0}.opacity-70{opacity:.7}.opacity-80{opacity:.8}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-2xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-md{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color)}.shadow-md,.shadow-sm{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgba(0,0,0,.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.outline-none{outline:2px solid transparent;outline-offset:2px}.drop-shadow-md{--tw-drop-shadow:drop-shadow(0 4px 3px rgba(0,0,0,.07)) drop-shadow(0 2px 2px rgba(0,0,0,.06))}.drop-shadow-md,.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-shadow{transition-property:box-shadow;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(.4,0,.2,1)}.duration-150,.transition-transform{transition-duration:.15s}.hover\:border-emerald-300:hover{--tw-border-opacity:1;border-color:rgb(110 231 183/var(--tw-border-opacity,1))}.hover\:border-indigo-300:hover{--tw-border-opacity:1;border-color:rgb(165 180 252/var(--tw-border-opacity,1))}.hover\:bg-amber-700:hover{--tw-bg-opacity:1;background-color:rgb(180 83 9/var(--tw-bg-opacity,1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229/var(--tw-bg-opacity,1))}.hover\:bg-emerald-50:hover{--tw-bg-opacity:1;background-color:rgb(236 253 245/var(--tw-bg-opacity,1))}.hover\:bg-emerald-700:hover{--tw-bg-opacity:1;background-color:rgb(4 120 87/var(--tw-bg-opacity,1))}.hover\:bg-rose-100:hover{--tw-bg-opacity:1;background-color:rgb(255 228 230/var(--tw-bg-opacity,1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60/var(--tw-bg-opacity,1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240/var(--tw-bg-opacity,1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.hover\:bg-slate-700:hover{--tw-bg-opacity:1;background-color:rgb(51 65 85/var(--tw-bg-opacity,1))}.hover\:bg-white\/20:hover{background-color:hsla(0,0%,100%,.2)}.hover\:text-amber-400:hover{--tw-text-opacity:1;color:rgb(251 191 36/var(--tw-text-opacity,1))}.hover\:text-emerald-700:hover{--tw-text-opacity:1;color:rgb(4 120 87/var(--tw-text-opacity,1))}.hover\:text-rose-500:hover{--tw-text-opacity:1;color:rgb(244 63 94/var(--tw-text-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.hover\:shadow-md:hover{--tw-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color),0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-emerald-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(16 185 129/var(--tw-ring-opacity,1))}.focus\:ring-indigo-500:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(99 102 241/var(--tw-ring-opacity,1))}.group:hover .group-hover\:-translate-x-0\.5{--tw-translate-x:-0.125rem;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.group:hover .group-hover\:text-indigo-600{--tw-text-opacity:1;color:rgb(79 70 229/var(--tw-text-opacity,1))}@media (min-width:640px){.sm\:block{display:block}.sm\:w-64{width:16rem}.sm\:grid-cols-10{grid-template-columns:repeat(10,minmax(0,1fr))}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.sm\:grid-cols-5{grid-template-columns:repeat(5,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-center{align-items:center}.sm\:gap-3{gap:.75rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}}@media (min-width:768px){.md\:mx-0{margin-left:0;margin-right:0}.md\:my-2{margin-top:.5rem;margin-bottom:.5rem}.md\:mr-1\.5{margin-right:.375rem}.md\:mr-3{margin-right:.75rem}.md\:block{display:block}.md\:inline{display:inline}.md\:h-5{height:1.25rem}.md\:h-6{height:1.5rem}.md\:h-full{height:100%}.md\:h-px{height:1px}.md\:w-5{width:1.25rem}.md\:w-6{width:1.5rem}.md\:w-64{width:16rem}.md\:w-full{width:100%}.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.md\:grid-cols-7{grid-template-columns:repeat(7,minmax(0,1fr))}.md\:flex-row{flex-direction:row}.md\:flex-col{flex-direction:column}.md\:gap-2{gap:.5rem}.md\:gap-4{gap:1rem}.md\:overflow-y-auto{overflow-y:auto}.md\:border-b-0{border-bottom-width:0}.md\:border-r{border-right-width:1px}.md\:p-8{padding:2rem}.md\:px-3{padding-left:.75rem;padding-right:.75rem}.md\:px-4{padding-left:1rem;padding-right:1rem}.md\:py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.md\:py-3{padding-top:.75rem;padding-bottom:.75rem}.md\:text-2xl{font-size:1.5rem;line-height:2rem}.md\:text-sm{font-size:.875rem;line-height:1.25rem}.md\:text-xl{font-size:1.25rem;line-height:1.75rem}}@media (min-width:1024px){.lg\:w-\[360px\]{width:360px}.lg\:flex-row{flex-direction:row}}</style>
+</head>
+<body class="text-slate-800 flex flex-col h-screen">
+
+    <!-- ÜST BAR -->
+    <header class="h-14 bg-gradient-to-r from-slate-900 via-amber-950/80 to-slate-800 text-white flex items-center justify-between px-2 md:px-4 shadow-md z-20 shrink-0 border-b border-amber-500/30">
+        <div class="flex items-center gap-2 md:gap-4 overflow-hidden">
+            <a href="index.html" onclick="return goBackToPortal(event)" class="shrink-0 bg-slate-800 hover:bg-slate-700 border border-slate-600/50 text-slate-300 hover:text-amber-400 p-1.5 md:px-3 md:py-1.5 rounded-lg flex items-center transition-colors shadow-sm text-sm group" title="Ana Sayfaya Dön">
+                <i data-lucide="arrow-left" class="w-5 h-5 md:mr-1.5 group-hover:-translate-x-0.5 transition-transform"></i>
+                <span class="hidden md:inline font-bold">Ana Sayfa</span>
+            </a>
+            <h1 class="text-base md:text-xl font-bold flex items-center text-transparent bg-clip-text bg-gradient-to-r from-amber-200 to-amber-500 font-arabic tracking-wide truncate">
+                <i data-lucide="book-audio" class="w-5 h-5 md:w-6 md:h-6 mr-1.5 md:mr-3 text-amber-400 shrink-0"></i>
+                <span class="truncate">Tecvit İlmi &amp; Mahreçler</span>
+            </h1>
+        </div>
+        <div class="flex gap-1.5 md:gap-2 shrink-0">
+            <button onclick="ApiManager.openModal()" class="bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-xs px-2.5 py-1.5 rounded-lg flex items-center transition-colors shadow font-bold">
+                <i data-lucide="key" class="w-4 h-4 md:mr-1.5 text-amber-400"></i>
+                <span class="hidden md:inline">API Ayarı</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ANA İÇERİK ALANI -->
+    <main class="flex-1 flex flex-col md:flex-row overflow-hidden">
+
+        <!-- SOL MENÜ (SEKMELER) -->
+        <aside class="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-slate-200 shadow-sm flex flex-row md:flex-col shrink-0 overflow-x-auto md:overflow-y-auto z-10">
+            <div class="p-4 hidden md:block border-b border-slate-100">
+                <h2 class="font-bold text-slate-400 text-xs uppercase tracking-wider">Tecvit Müfredatı</h2>
+            </div>
+            <nav class="flex md:flex-col p-2 gap-1.5 w-max md:w-full">
+                <button onclick="App.switchTab('mahrec')" id="btn-mahrec" class="nav-btn w-auto md:w-full text-left px-3.5 py-2.5 md:py-3 rounded-xl font-bold text-xs md:text-sm flex items-center transition-all bg-amber-50 text-amber-700 border border-amber-200">
+                    <i data-lucide="mic" class="w-4 h-4 md:w-5 md:h-5 mr-2 md:mr-3 opacity-80 shrink-0"></i> Mahreçler (28 Harf)
+                </button>
+                <button onclick="App.switchTab('tecvit')" id="btn-tecvit" class="nav-btn w-auto md:w-full text-left px-3.5 py-2.5 md:py-3 rounded-xl font-bold text-xs md:text-sm flex items-center transition-all text-slate-600 hover:bg-slate-50 border border-transparent">
+                    <i data-lucide="list-tree" class="w-4 h-4 md:w-5 md:h-5 mr-2 md:mr-3 opacity-70 shrink-0"></i> Tecvit Kuralları
+                </button>
+                <button onclick="App.switchTab('sifat')" id="btn-sifat" class="nav-btn w-auto md:w-full text-left px-3.5 py-2.5 md:py-3 rounded-xl font-bold text-xs md:text-sm flex items-center transition-all text-slate-600 hover:bg-slate-50 border border-transparent">
+                    <i data-lucide="fingerprint" class="w-4 h-4 md:w-5 md:h-5 mr-2 md:mr-3 opacity-70 shrink-0"></i> Harf Sıfatları
+                </button>
+                <button onclick="App.switchTab('calis')" id="btn-calis" class="nav-btn w-auto md:w-full text-left px-3.5 py-2.5 md:py-3 rounded-xl font-bold text-xs md:text-sm flex items-center transition-all text-slate-600 hover:bg-slate-50 border border-transparent">
+                    <i data-lucide="book-open" class="w-4 h-4 md:w-5 md:h-5 mr-2 md:mr-3 opacity-70 shrink-0"></i> Arapça Harf Çalış
+                </button>
+                <button onclick="App.switchTab('mukattaa')" id="btn-mukattaa" class="nav-btn w-auto md:w-full text-left px-3.5 py-2.5 md:py-3 rounded-xl font-bold text-xs md:text-sm flex items-center transition-all text-slate-600 hover:bg-slate-50 border border-transparent">
+                    <i data-lucide="sparkles" class="w-4 h-4 md:w-5 md:h-5 mr-2 md:mr-3 opacity-70 shrink-0"></i> Hurûf-u Mukattaa
+                </button>
+                <div class="md:my-2 w-px md:w-full h-auto md:h-px bg-slate-200 mx-1 md:mx-0"></div>
+                <button onclick="App.switchTab('hoca')" id="btn-hoca" class="nav-btn w-auto md:w-full text-left px-3.5 py-2.5 md:py-3 rounded-xl font-bold text-xs md:text-sm flex items-center transition-all text-emerald-700 hover:bg-emerald-50 border border-transparent">
+                    <i data-lucide="bot" class="w-4 h-4 md:w-5 md:h-5 mr-2 md:mr-3 text-emerald-500 shrink-0"></i> Sanal Medrese Hocası
+                </button>
+            </nav>
+        </aside>
+
+        <!-- SAĞ İÇERİK (SEKME EKRANLARI) -->
+        <section class="flex-1 bg-slate-50 overflow-y-auto relative p-4 md:p-8 pb-20" id="mainContent">
+
+            <!-- 1. MAHREÇLER SEKMESİ -->
+            <div id="tab-mahrec" class="tab-content flex flex-col lg:flex-row gap-6 max-w-6xl mx-auto">
+                <!-- Harf Tablosu -->
+                <div class="flex-1">
+                    <h2 class="text-xl md:text-2xl font-bold text-slate-800 mb-1.5 flex items-center font-arabic">
+                        <i data-lucide="mic" class="w-6 h-6 mr-2 text-amber-500"></i> Harflerin Çıkış Yerleri (Mahreçler)
+                    </h2>
+                    <p class="text-slate-500 text-xs sm:text-sm mb-5">Çıkış yerini ve okunuş tarifini görmek istediğiniz harfe tıklayın veya Sesli Hoca'ya <i>"Dad harfini göster"</i> deyin.</p>
+                    <div class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-7 gap-2.5 sm:gap-3" id="harflerGrid" dir="rtl"></div>
+                </div>
+
+                <!-- Detay Kutusu -->
+                <div class="w-full lg:w-[360px] shrink-0">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl overflow-hidden sticky top-4 transition-all duration-150" id="mahrecDetayKutusu">
+                        <div class="h-32 bg-gradient-to-br from-amber-100 to-orange-50 flex items-center justify-center border-b border-slate-100 relative overflow-hidden">
+                            <svg class="absolute w-40 h-40 text-amber-500/10 right-[-20px] bottom-[-20px]" fill="currentColor" viewBox="0 0 24 24"><path d="M12,2C6.48,2 2,6.48 2,12C2,17.52 6.48,22 12,22C17.52,22 22,17.52 22,12C22,6.48 17.52,2 12,2M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M15.53,11.06L14.47,12.12L13,10.66V15.5H11V10.66L9.53,12.12L8.47,11.06L12,7.53L15.53,11.06Z" /></svg>
+                            <span id="detayHarf" class="text-7xl font-arabic font-bold text-amber-600 drop-shadow-md z-10">ا</span>
+                        </div>
+                        <div class="p-5">
+                            <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-4">
+                                <h3 id="detayIsim" class="font-bold text-xl text-slate-800">Elif</h3>
+                                <button onclick="App.askCurrentLetterToTeacher()" class="text-[11px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold px-2.5 py-1 rounded-lg flex items-center transition-colors">
+                                    <i data-lucide="bot" class="w-3.5 h-3.5 mr-1"></i> Hocaya Sor
+                                </button>
+                            </div>
+                            <div class="space-y-4">
+                                <button type="button" onclick="App.switchTab('sifat'); HarfKarti.ac(App.selectedLetterIdx)" class="w-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold py-2 rounded-lg">Bu harfin tüm kartını aç (sıfat, kural, örnek)</button>
+                                <div>
+                                    <span class="text-[10px] font-extrabold text-emerald-600 uppercase tracking-widest block mb-1 flex items-center">
+                                        <i data-lucide="map-pin" class="w-3 h-3 mr-1"></i> Mahreç (Bölge)
+                                    </span>
+                                    <p id="detayBolge" class="text-sm font-semibold text-slate-700 bg-slate-50 p-2.5 rounded-xl border border-slate-200">Cevf (Ağız ve Boğaz Boşluğu)</p>
+                                </div>
+                                <div>
+                                    <span class="text-[10px] font-extrabold text-indigo-600 uppercase tracking-widest block mb-1 flex items-center">
+                                        <i data-lucide="info" class="w-3 h-3 mr-1"></i> Nasıl Çıkarılır?
+                                    </span>
+                                    <p id="detayAciklama" class="text-xs sm:text-sm text-slate-600 leading-relaxed bg-indigo-50/50 p-3 rounded-xl border border-indigo-100">Göğüsten başlayıp ağız boşluğuna kadar uzanan alandır. Ses hiçbir yere sürtünmeden çıkar.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. TECVİT KURALLARI SEKMESİ -->
+            <div id="tab-tecvit" class="tab-content hidden max-w-4xl mx-auto">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+                    <div>
+                        <h2 class="text-xl md:text-2xl font-bold text-slate-800 flex items-center font-arabic">
+                            <i data-lucide="list-tree" class="w-6 h-6 mr-2 text-indigo-500"></i> Tecvit Kuralları (A–Z)
+                        </h2>
+                        <p class="text-slate-500 text-xs sm:text-sm mt-0.5">Kurallara tıklayarak şartlarını, hükümlerini ve örneklerini açabilirsiniz.</p>
+                    </div>
+                    <div class="relative w-full sm:w-64">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+                        <input type="text" id="tecvitSearchInput" oninput="App.filterTecvitRules()" placeholder="Kural ara (Örn: Medd, İhfa)..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 bg-white outline-none focus:ring-2 focus:ring-indigo-500 shadow-2xs">
+                    </div>
+                </div>
+                <div class="space-y-3" id="tecvitListesi"></div>
+            </div>
+
+            <!-- 3. HARF SIFATLARI SEKMESİ -->
+            <div id="tab-sifat" class="tab-content hidden max-w-5xl mx-auto">
+                <h2 class="text-xl md:text-2xl font-bold text-slate-800 mb-1.5 flex items-center font-arabic">
+                    <i data-lucide="fingerprint" class="w-6 h-6 mr-2 text-rose-500"></i> Harf Sıfatları (Detaylı Medrese Tasnifi)
+                </h2>
+                <p class="text-slate-500 text-xs sm:text-sm mb-6">Harflerin zıddı olan (karşıt) ve zıddı olmayan lazımi sıfatları.</p>
+                <div class="mb-8">
+                    <h3 class="text-lg font-bold text-slate-700 mb-2">Harf Kartı: bir harfe tıkla, her şeyini gör</h3>
+                    <div id="kartGrid" dir="rtl" class="grid grid-cols-7 sm:grid-cols-10 md:grid-cols-14 gap-2 mb-4"></div>
+                    <div id="kartDetay"></div>
+                </div>
+                <div id="sifatListesi" class="space-y-8"></div>
+            </div>
+
+            <!-- ARAPÇA HARF ÇALIŞ SEKMESİ -->
+            <div id="tab-calis" class="tab-content hidden max-w-5xl mx-auto">
+                <h2 class="text-xl md:text-2xl font-bold text-slate-800 mb-1.5 font-arabic">Arapça Harf Çalış</h2>
+                <p class="text-slate-500 text-xs sm:text-sm mb-4">Harfe tıklayın, harekeli talimi sağdan sola tekrar edin.</p>
+                <div class="flex items-center gap-3 mb-5 bg-white border border-slate-200 rounded-xl p-3">
+                    <span class="text-xs font-bold text-slate-500">Tamamlanan:</span>
+                    <span id="calisSayi" class="font-bold text-amber-700">0 / 28</span>
+                    <div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden"><div id="calisBar" class="h-full bg-emerald-500" style="width:0%"></div></div>
+                    <button type="button" onclick="Calis.yazdir()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white">28 Harfi A4 Yazdır</button>
+                    <button type="button" onclick="Calis.sifirla()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-100 text-slate-600">Sıfırla</button>
+                </div>
+                <div id="calisGrid" dir="rtl" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-7 gap-3"></div>
+            </div>
+
+            <!-- HURÛF-U MUKATTAA SEKMESİ -->
+            <div id="tab-mukattaa" class="tab-content hidden max-w-4xl mx-auto">
+                <h2 class="text-xl md:text-2xl font-bold text-slate-800 mb-1.5 font-arabic">Hurûf-u Mukattaa’nın Tecvidi</h2>
+                <div id="mukattaaList" class="space-y-4"></div>
+            </div>
+
+            <!-- 4. SANAL MEDRESE HOCASI SEKMESİ -->
+            <div id="tab-hoca" class="tab-content hidden h-[calc(100vh-8rem)] min-h-[500px] gap-4 max-w-5xl mx-auto w-full">
+
+                <!-- Sol Panel: Geçmiş Sorular -->
+                <div class="w-full md:w-64 bg-white rounded-2xl shadow-sm border border-slate-200 flex flex-col shrink-0 overflow-hidden h-44 md:h-full">
+                    <div class="bg-slate-50 p-3 border-b border-slate-200 flex justify-between items-center shrink-0">
+                        <span class="font-bold text-slate-700 text-xs flex items-center">
+                            <i data-lucide="history" class="w-4 h-4 mr-1.5 text-emerald-600"></i> Geçmiş Sorular
+                        </span>
+                        <button onclick="ChatApp.clearQuestionHistory()" class="text-slate-400 hover:text-rose-500 transition-colors" title="Geçmişi Temizle">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    <div id="questionHistoryList" class="flex-1 overflow-y-auto p-2 space-y-1.5 bg-slate-50/50"></div>
+                </div>
+
+                <!-- Sağ Panel: Sohbet Ekranı -->
+                <div class="flex-1 flex flex-col bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden h-full">
+                    <div class="bg-gradient-to-r from-emerald-700 to-teal-700 p-3.5 text-white shrink-0 flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-bold text-sm flex items-center">
+                                <i data-lucide="bot" class="w-4 h-4 mr-2 text-emerald-200"></i> Yapay Zeka Tecvit &amp; Kıraat Hocası
+                            </h3>
+                            <p class="text-emerald-100 text-[11px] mt-0.5 hidden sm:block">Soru sor: "Sad harfinin tüm sıfatları neler?" veya "Medd-i Arız vecihlerini örnekle anlat"</p>
+                        </div>
+                        <button onclick="ChatApp.clearChatScreen()" class="text-emerald-100 hover:text-white bg-white/10 hover:bg-white/20 p-2 rounded-lg text-xs font-bold transition-colors shrink-0" title="Ekranı Temizle">
+                            <i data-lucide="eraser" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50">
+                        <div class="flex items-start">
+                            <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center mr-2.5 shrink-0 border border-emerald-200">
+                                <i data-lucide="book-open" class="w-4 h-4 text-emerald-600"></i>
+                            </div>
+                            <div class="chat-bubble-ai px-3.5 py-2.5 rounded-2xl rounded-tl-none border border-slate-200 shadow-2xs text-xs sm:text-sm text-slate-700 max-w-[88%] leading-relaxed">
+                                Selamun Aleyküm kıymetli talebem. Ben sanal tecvit ve kıraat hocanım. Hangi harfin mahrecini, hangi tecvit kaidesini veya sıfatını merak ediyorsun? Sor, medrese usulü tane tane anlatayım.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-3 bg-white border-t border-slate-200 shrink-0">
+                        <form id="chatForm" onsubmit="ChatApp.sendMessage(event)" class="flex gap-2">
+                            <input type="text" id="chatInput" placeholder="Örn: Medd-i Muttasıl ile Munfasıl arasındaki fark nedir?" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 outline-none text-xs sm:text-sm bg-slate-50">
+                            <button type="submit" id="chatSendBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl font-bold shadow-sm transition-colors flex items-center justify-center">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <div id="yazdirAlani"></div>
+
+    <div id="calisModal" class="hidden fixed inset-0 bg-black/60 z-[150] overflow-y-auto p-2 sm:p-6">
+        <div class="bg-slate-50 w-full max-w-5xl mx-auto rounded-2xl shadow-2xl overflow-hidden">
+            <div class="bg-slate-900 text-white p-3 flex flex-wrap items-center justify-between gap-2">
+                <button type="button" onclick="Calis.kapat()" class="px-3 py-2 rounded-lg bg-slate-700 text-xs font-bold">← Harflere Dön</button>
+                <span id="calisBaslik" class="font-bold text-lg text-amber-300"></span>
+                <div class="flex gap-1">
+                    <button type="button" onclick="Calis.boyut(-0.35)" class="px-3 py-2 rounded-lg bg-slate-700 text-xs font-bold">A-</button>
+                    <button type="button" onclick="Calis.boyut(0.35)" class="px-3 py-2 rounded-lg bg-slate-700 text-xs font-bold">A+</button>
+                    <button type="button" onclick="Calis.ac(Calis.idx - 1)" class="px-3 py-2 rounded-lg bg-slate-700 text-xs font-bold" title="Önceki harf">‹ Önceki</button>
+                    <button type="button" onclick="Calis.ac(Calis.idx + 1)" class="px-3 py-2 rounded-lg bg-slate-700 text-xs font-bold" title="Sonraki harf">Sonraki ›</button>
+                </div>
+            </div>
+            <div id="calisSatirlar" dir="rtl" class="p-4 sm:p-6 space-y-4"></div>
+            <div class="p-3 border-t border-slate-200 flex flex-wrap justify-between gap-2">
+                <button type="button" onclick="Calis.temizle()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700">Tekrarla (İşaretleri Temizle)</button>
+                <label class="flex items-center gap-1.5 text-xs font-bold text-slate-600"><input type="checkbox" id="calisYazmaSatiri" checked> Yazma satırı olsun</label>
+                <button type="button" onclick="Calis.yazdir(Calis.idx)" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">A4 Yazdır / PDF Kaydet</button>
+                <button type="button" id="calisTamam" onclick="Calis.tamamla()" class="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs font-bold"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- API MODAL (Tek başına açılırsa kullanılır) -->
+    <div id="apiModal" class="hidden fixed inset-0 bg-black/60 items-center justify-center z-[200] p-4 opacity-0 transition-opacity">
+        <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl">
+            <h3 class="text-base font-bold text-slate-800 mb-2 flex items-center"><i data-lucide="key" class="w-5 h-5 mr-2 text-amber-500"></i> API Ayarları</h3>
+            <p class="text-xs text-slate-500 mb-3">Sanal Tecvit Hocası için Gemini API Key gereklidir.</p>
+            <textarea id="apiKeysInput" rows="3" placeholder="AIzaSyB..." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 font-mono text-xs mb-4"></textarea>
+            <div class="flex justify-end gap-2">
+                <button onclick="ApiManager.closeModal()" class="px-4 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold">İptal</button>
+                <button onclick="ApiManager.saveKeys()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow">Kaydet</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM DIALOG (ALERT / CONFIRM YERİNE) -->
+    <div id="customDialog" class="hidden fixed inset-0 bg-black/60 items-center justify-center z-[300] p-4 opacity-0 transition-opacity">
+        <div class="bg-white rounded-2xl w-full max-w-sm p-6 shadow-2xl transform transition-transform scale-95" id="customDialogBox">
+            <p id="dialogMessage" class="text-slate-700 font-medium text-sm mb-4 whitespace-pre-wrap"></p>
+            <div class="flex justify-end gap-2">
+                <button id="dialogCancelBtn" onclick="UI.close()" class="px-4 py-2 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl text-xs font-bold">İptal</button>
+                <button id="dialogConfirmBtn" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow">Tamam</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* ANA PORTALA GÜVENLİ DÖNÜŞ (SESLİ HOCA KOPMADAN) */
+        function goBackToPortal(ev) {
+            if (window.parent && window.parent !== window && window.parent.PortalShell) {
+                if (ev) ev.preventDefault();
+                window.parent.PortalShell.goHome();
+                return false;
+            }
+            return true;
+        }
+
+        function escHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function normalizeTr(str) {
+            return String(str || '')
+                .toLowerCase()
+                .replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u')
+                .replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i')
+                .replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u')
+                .replace(/['’\-_\s]/g, '');
+        }
+        function stripHtml(html) {
+            const tmp = document.createElement('div');
+            tmp.innerHTML = html || '';
+            return (tmp.textContent || tmp.innerText || '').trim();
+        }
+
+        /* ÖZEL MESAJ & ONAY PENCERESİ */
+        const UI = {
+            alert: function(msg) {
+                document.getElementById('dialogMessage').innerText = msg;
+                document.getElementById('dialogCancelBtn').classList.add('hidden');
+                document.getElementById('dialogConfirmBtn').onclick = () => UI.close();
+                this.show();
+            },
+            confirm: function(msg, onConfirm) {
+                document.getElementById('dialogMessage').innerText = msg;
+                document.getElementById('dialogCancelBtn').classList.remove('hidden');
+                document.getElementById('dialogCancelBtn').onclick = () => UI.close();
+                document.getElementById('dialogConfirmBtn').onclick = () => { UI.close(); if (onConfirm) onConfirm(); };
+                this.show();
+            },
+            show: function() {
+                const m = document.getElementById('customDialog');
+                const b = document.getElementById('customDialogBox');
+                m.classList.remove('hidden'); m.classList.add('flex');
+                setTimeout(() => { m.classList.remove('opacity-0'); b.classList.remove('scale-95'); }, 10);
+            },
+            close: function() {
+                const m = document.getElementById('customDialog');
+                const b = document.getElementById('customDialogBox');
+                m.classList.add('opacity-0'); b.classList.add('scale-95');
+                setTimeout(() => { m.classList.add('hidden'); m.classList.remove('flex'); }, 220);
+            }
+        };
+
+        /* AKILLI ORTAK GEMINI API MOTORU */
+        const ApiManager = {
+            _modelCache: {},
+            getKeys: () => {
+                try { return JSON.parse(localStorage.getItem('islami_api_keys') || '[]').filter(Boolean); }
+                catch (e) { return []; }
+            },
+            openModal: () => {
+                if (window.parent && window.parent !== window && window.parent.PortalAPI) {
+                    window.parent.PortalAPI.openModal();
+                    return;
+                }
+                const m = document.getElementById('apiModal');
+                document.getElementById('apiKeysInput').value = ApiManager.getKeys().join('\n');
+                m.classList.remove('hidden'); m.classList.add('flex');
+                setTimeout(() => m.classList.remove('opacity-0'), 10);
+            },
+            closeModal: () => {
+                const m = document.getElementById('apiModal');
+                m.classList.add('opacity-0');
+                setTimeout(() => { m.classList.add('hidden'); m.classList.remove('flex'); }, 220);
+            },
+            saveKeys: () => {
+                const keys = document.getElementById('apiKeysInput').value.split('\n').map(k => k.trim()).filter(Boolean);
+                localStorage.setItem('islami_api_keys', JSON.stringify(keys));
+                ApiManager._modelCache = {};
+                ApiManager.closeModal();
+                UI.alert("API anahtarları kaydedildi.");
+            },
+            discoverActiveModels: async function(key) {
+                if (this._modelCache[key]) return this._modelCache[key];
+                try {
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+                    if (!res.ok) return [];
+                    const data = await res.json();
+                    const list = (data.models || [])
+                        .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+                        .map(m => (m.name || '').replace(/^models\//, ''))
+                        .filter(name => /gemini/i.test(name) && !/embedding|imagen|veo|tts|audio|live|aqa/i.test(name))
+                        .sort((a, b) => {
+                            const score = (n) => (/flash/i.test(n) ? 2 : 0) + (/2\.5|3\./i.test(n) ? 3 : (/2\.0/i.test(n) ? 1 : 0));
+                            return score(b) - score(a);
+                        });
+                    this._modelCache[key] = list;
+                    return list;
+                } catch (e) { return []; }
+            },
+            callGemini: async function(parts) {
+                if (window.parent && window.parent !== window && window.parent.PortalAPI && typeof window.parent.PortalAPI.callGemini === 'function') {
+                    return await window.parent.PortalAPI.callGemini(parts, false);
+                }
+
+                const keys = this.getKeys();
+                if (keys.length === 0) throw new Error("API Key bulunamadı. Lütfen sağ üstteki API Ayarı butonundan anahtar ekleyin.");
+
+                const defaultModels = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.5-pro"];
+                let lastError = "API bağlantısı kurulamadı.";
+
+                for (const rawKey of keys) {
+                    const key = rawKey.trim();
+                    if (!key) continue;
+                    // Son çalışan model önce denenir; model listesi ancak hiçbiri yanıt vermezse istenir
+                    const recent = this._last && Date.now() - this._last.at < 600000 ? this._last.model : null;
+                    const modelList = [...new Set([recent, ...defaultModels].filter(Boolean))];
+                    let discoveredAdded = false;
+
+                    for (let i = 0; i < modelList.length || !discoveredAdded; i++) {
+                        if (i === modelList.length) {
+                            discoveredAdded = true;
+                            (await this.discoverActiveModels(key)).forEach(x => { if (!modelList.includes(x)) modelList.push(x); });
+                            if (i === modelList.length) break;
+                        }
+                        const model = modelList[i];
+                        try {
+                            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ contents: [{ parts }], ...(/^gemini-3(\.\d+)?-flash$/.test(model) ? { generationConfig: { thinkingConfig: { thinkingLevel: 'low' } } } : {}) })
+                            });
+                            if (!res.ok) {
+                                let errMsg = `HTTP ${res.status}`;
+                                try { const ej = await res.json(); if (ej?.error?.message) errMsg = ej.error.message; } catch (_) {}
+                                lastError = `[${model}] ${errMsg}`;
+                                if (/API key not valid|API_KEY_INVALID/i.test(errMsg)) break;
+                                continue;
+                            }
+                            const data = await res.json();
+                            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                            if (!text) { lastError = `[${model}] Boş yanıt döndü.`; continue; }
+                            this._last = { model, at: Date.now() };
+                            return text;
+                        } catch (e) {
+                            lastError = `[${model}] ${e.message || e}`;
+                        }
+                    }
+                }
+                throw new Error(lastError);
+            }
+        };
+
+        /* VERİTABANI: 28 HARF VE MAHREÇLER */
+        const HarflerData = [
+            { char: 'ا', name: 'Elif', aliases: ['elif'], bolge: 'Cevf (Ağız ve Boğaz Boşluğu)', desc: 'Göğüsten başlayıp ağız boşluğuna kadar uzanan alandır. Ses hiçbir yere sürtünmeden çıkar.' },
+            { char: 'ب', name: 'Bâ', aliases: ['ba', 'be'], bolge: 'Şefeteyn (Dudaklar)', desc: 'İki dudak birbirine kuvvetlice çarpılarak çıkarılır.' },
+            { char: 'ت', name: 'Tâ', aliases: ['ta', 'te'], bolge: 'Dil Ucu ve Üst Ön Diş Kökü', desc: 'Dil ucunun, üst ön iki dişin iç kısmına (köküne) değdirilmesiyle çıkar.' },
+            { char: 'ث', name: 'Sâ (Peltek)', aliases: ['sa', 'se', 'peltek se', 'peltek sa'], bolge: 'Dil Ucu ve Üst Ön Diş Ucu', desc: 'Dil ucunun hafifçe dışarı çıkarılıp, üst ön dişlerin uçlarına dokundurulmasıyla (peltek) çıkar.' },
+            { char: 'ج', name: 'Cîm', aliases: ['cim'], bolge: 'Dil Ortası ve Üst Damak', desc: 'Dil ortasının, hizasındaki üst damağa kuvvetlice dayanmasıyla çıkar.' },
+            { char: 'ح', name: 'Hâ', aliases: ['ha'], bolge: 'Boğazın Ortası (Halk)', desc: 'Boğazın ortası sıkılarak, tok ve pürüzsüz bir sesle çıkar.' },
+            { char: 'خ', name: 'Hı', aliases: ['hi', 'ha', 'hiriltili ha'], bolge: 'Boğazın Üstü (Ağza yakın kısım)', desc: 'Boğazın ağza en yakın kısmından, hırıltılı ve kalın bir şekilde çıkar.' },
+            { char: 'د', name: 'Dâl', aliases: ['dal'], bolge: 'Dil Ucu ve Üst Ön Diş Kökü', desc: 'Dil ucunun üst ön dişlerin köküne değdirilmesiyle (Tâ harfinin mahrecinden) çıkar.' },
+            { char: 'ذ', name: 'Zâl', aliases: ['zal', 'zel'], bolge: 'Dil Ucu ve Üst Ön Diş Ucu', desc: 'Dil ucunun üst ön dişlerin uçlarına dokundurulmasıyla (peltek) çıkar.' },
+            { char: 'ر', name: 'Râ', aliases: ['ra'], bolge: 'Dil Ucu Arkası ve Üst Damak', desc: 'Dil ucunun hafif arka kısmının üst damağa (ön dişlerin biraz gerisine) dokunmasıyla, sesin titremesi (Tekrir) ile çıkar.' },
+            { char: 'ز', name: 'Ze', aliases: ['ze', 'zay', 'za'], bolge: 'Dil Ucu ve Alt Ön Dişler', desc: 'Dil ucu alt ön dişlerin arka kısmına yaklaşır, ses dişlerin arasından ıslık (Safir) şeklinde sızarak çıkar.' },
+            { char: 'س', name: 'Sîn', aliases: ['sin'], bolge: 'Dil Ucu ve Alt Ön Dişler', desc: 'Ze harfiyle aynı yerden, keskin bir ıslık sesiyle (ince) çıkar.' },
+            { char: 'ش', name: 'Şîn', aliases: ['sin', 'shin'], bolge: 'Dil Ortası ve Üst Damak', desc: 'Dil ortasının damağa yaklaşması ve sesin ağız içinde yayılmasıyla (Tefeşşi) çıkar.' },
+            { char: 'ص', name: 'Sâd', aliases: ['sad', 'sat'], bolge: 'Dil Ucu ve Alt Ön Dişler', desc: 'Sin harfiyle aynı mahreçten çıkar ancak dilin arka kısmı damağa doğru yükseltilir (İstila) ve ses kalın, dolgun (Safirli) çıkar.' },
+            { char: 'ض', name: 'Dâd', aliases: ['dad', 'dat', 'dat harfi'], bolge: 'Dil Yanları ve Üst Azı Dişleri', desc: 'Dilin sağ, sol veya her iki yanının üst azı dişlerinin iç kısımlarına dayanmasıyla çıkar. En zor çıkarılan harftir.' },
+            { char: 'ط', name: 'Tı', aliases: ['ti'], bolge: 'Dil Ucu ve Üst Ön Diş Kökü', desc: 'Tâ ve Dâl harfleriyle aynı yerden çıkar ancak dilin arka kısmı damağa doğru kalkar (kalın okunur).' },
+            { char: 'ظ', name: 'Zı', aliases: ['zi'], bolge: 'Dil Ucu ve Üst Ön Diş Ucu', desc: 'Sâ ve Zâl gibi peltek okunur, ancak dil kökü damağa kalkar ve kalın bir ses verir.' },
+            { char: 'ع', name: 'Ayn', aliases: ['ayn', 'ayin'], bolge: 'Boğazın Ortası (Halk)', desc: 'Hâ harfinin mahrecindendir. Boğaz sıkılır, net ve tok bir ses çıkar.' },
+            { char: 'غ', name: 'Ğayn', aliases: ['gayn', 'gayin'], bolge: 'Boğazın Üstü (Halk)', desc: 'Hı harfiyle aynı yerden, daha yumuşak ve noktalı kısımdan çıkar.' },
+            { char: 'ف', name: 'Fâ', aliases: ['fa', 'fe'], bolge: 'Alt Dudak İçi ve Üst Ön Dişler', desc: 'Üst ön iki dişin uçlarının, alt dudağın içine (karnına) dokunmasıyla sızıcı bir şekilde çıkar.' },
+            { char: 'ق', name: 'Kâf', aliases: ['kaf'], bolge: 'Dil Kökü ve Küçük Dil Üstü', desc: 'Dilin en arka (kök) kısmının küçük dilin hizasındaki üst damağa kuvvetlice vurmasıyla, kalın bir sesle çıkar.' },
+            { char: 'ك', name: 'Kef', aliases: ['kef'], bolge: 'Dil Kökü Önü ve Üst Damak', desc: 'Kâf mahrecinin biraz önünden, dil kökü damağa daha yumuşak vurarak (ince) çıkar.' },
+            { char: 'ل', name: 'Lâm', aliases: ['lam'], bolge: 'Dil Yanı Ucu ve Üst Damak', desc: 'Dilin iki yanının ucundan başlayarak ön dişlere kadar olan kısmının üst damağa değmesiyle çıkar.' },
+            { char: 'م', name: 'Mîm', aliases: ['mim'], bolge: 'Şefeteyn (Dudaklar)', desc: 'İki dudağın kuru kısımlarının birbirine hafifçe kapanmasıyla (Genizden/Gunne ile) çıkar.' },
+            { char: 'ن', name: 'Nûn', aliases: ['nun'], bolge: 'Dil Ucu ve Üst Damak (Ön Diş Gerisi)', desc: 'Dil ucunun üst ön dişlerin biraz gerisinde damağa değmesiyle, sesin bir kısmı genizden (Gunne) gelerek çıkar.' },
+            { char: 'هـ', name: 'He', aliases: ['he', 'guzel he'], bolge: 'Boğazın En Altı (Göğse yakın)', desc: 'Boğazın göğse bitiştiği en derin noktasından, hafif bir nefesle çıkar.' },
+            { char: 'و', name: 'Vav', aliases: ['vav'], bolge: 'Şefeteyn (Dudaklar)', desc: 'İki dudağın öne doğru büzülüp (arada küçük bir boşluk bırakılarak) çıkarılmasıyla elde edilir.' },
+            { char: 'ي', name: 'Yâ', aliases: ['ya', 'ye'], bolge: 'Dil Ortası ve Üst Damak', desc: 'Cim ve Şin harflerinin çıktığı yerden (Şeceriyye), dil ortasının damağa doğru yükselmesiyle çıkar.' }
+        ];
+
+        /* VERİTABANI: TECVİT KURALLARI */
+        const TecvitData = [
+            { title: 'Sakin Nun ve Tenvin: Kolay Notlar', desc: '<ul><li>Sakin nun / tenvin + <b>ب</b> → <b>İklab</b></li><li>+ <b>ء هـ ع ح غ خ</b> → <b>İzhar</b></li><li>+ <b>ي ن م و</b> (ayrı kelimede) → <b>İdgam Meal Gunne</b></li><li>+ <b>harekeli ن</b> → nun nuna katılır, şeddeli ve gunneli okunur (مِنْ نِعْمَةٍ = minni\'metin)</li><li>+ <b>ل ر</b> (ayrı kelimede) → <b>İdgam Bila Gunne</b></li><li>+ <b>ت ث ج د ذ ز س ش ص ض ط ظ ف ق ك</b> → <b>İhfa</b></li><li>Aynı kelimede و / ي gelirse idgam yapılmaz, izhar edilir (دُنْيَا).</li><li>Nun <b>harekeli</b> ise bu kurallar uygulanmaz, normal okunur.</li><li>Şeddeli <b>نّ</b> ve <b>مّ</b> her zaman gunneli okunur.</li><li>Sakin mim + ب → İhfa-i Şefevî; + م → İdgam; diğer harfler → İzhar-ı Şefevî.</li></ul>' },
+            { title: 'Medd-i Tabii (Asli Med)', desc: 'Harf-i med (Uzatma harfleri: Vâv, Yâ, Elif) bulunup, sebebi med (Hemze veya Sükun) bulunmazsa Medd-i Tabii olur.<br><br><b>Hükmü:</b> 1 Elif miktarı uzatılır (Vaciptir).<br>Örnek: <span class="arabic-inline">نُوحِيهَا</span> (Nûhîhâ)' },
+            { title: 'Medd-i Muttasıl (Bitişik Med)', desc: 'Harf-i medden sonra sebebi medden "Hemze" gelir ve ikisi de <b>AYNI KELİME</b> içinde olursa Medd-i Muttasıl olur.<br><br><b>Hükmü:</b> Bütün kıraat imamlarına göre uzatılması Vaciptir (4 elif miktarı).<br>Örnek: <span class="arabic-inline">جَاءَ</span> (Câ-e), <span class="arabic-inline">سُوءَ</span> (Sû-e)' },
+            { title: 'Medd-i Munfasıl (Ayrı Med)', desc: 'Harf-i medden sonra sebebi medden "Hemze" gelir ancak <b>AYRI KELİMELERDE</b> yan yana gelirlerse (Yani harf-i med birinci kelimenin sonunda, hemze ikinci kelimenin başında) Medd-i Munfasıl olur.<br><br><b>Hükmü:</b> Uzatmak Caizdir (1 ile 4 elif arası).<br>Örnek: <span class="arabic-inline">يَا أَيُّهَا</span> (Yâ Eyyüha)' },
+            { title: 'Medd-i Lazım', desc: 'Harf-i medden sonra sebebi medden <b>"Sükun-u Lazım"</b> (Asla değişmeyen, durulsa da geçilse de var olan, cezimli veya şeddeli harf) gelirse Medd-i Lazım olur.<br><br><b>Hükmü:</b> 4 Elif uzatmak Vaciptir.<br><b>Kısımları:</b> Kelime-i Müsakkale, Kelime-i Muhaffefe, Harf-i Müsakkale, Harf-i Muhaffefe.<br>Örnek: <span class="arabic-inline">الْحَاقَّةُ</span> (El-Hâkka), <span class="arabic-inline">الضَّالِّينَ</span> (Ed-Dâllîn)' },
+            { title: 'Medd-i Arız (Kapsamlı Vecihler)', desc: 'Harf-i medden sonra sebebi medden <b>"Sükun-u Arız"</b> (Sadece durulduğunda ortaya çıkan, geçildiğinde harekeye dönüşen sükun) gelirse Medd-i Arız olur.<br><br><b>Hükmü:</b> Uzatmak Caizdir.<br><b>Vecihleri (Okunuş Şekilleri):</b> Durulan harfin son harekesine göre değişir:<ul><li><b>Son hareke Üstün (Fetha) ise:</b> 3 vecih caizdir (Tûl, Tevessut, Kasr).</li><li><b>Son hareke Esre (Kesra) ise:</b> 4 vecih caizdir (Tûl, Tevessut, Kasr ve Kasr ile Revm).</li><li><b>Son hareke Ötre (Zamme) ise:</b> 7 vecih caizdir (Tûl, Tevessut, Kasr, Tûl ile İşmam, Tevessut ile İşmam, Kasr ile İşmam, Kasr ile Revm).</li></ul>Örnek: <span class="arabic-inline">نَسْتَعِينُ</span> (Nesteîîn - Durulduğunda)' },
+            { title: 'Medd-i Lîn', desc: 'Harf-i lin (Sakin olan Vav ve Ye, kendilerinden önceki harfin harekesi üstün) bulunup, ondan sonra sebebi medden sükun gelirse Medd-i Lîn olur.<br><br><b>Hükmü:</b> Uzatmak Caizdir. Medd-i Arız gibi vecihleri vardır.<br>Örnek: <span class="arabic-inline">خَوْفٍ</span> (Havf), <span class="arabic-inline">قُرَيْشٍ</span> (Kurayş)' },
+            { title: 'İdgam Meal Gunne', desc: 'Tenvin veya Sakin Nun\'dan sonra <b>"Yemnu (ي م ن و)"</b> harflerinden biri gelirse, nun sesi bu harflere katılır ve genizden ses getirilerek (Gunne yapılarak) tutulur.<br><br><b>Örnek:</b> <span class="arabic-inline">مَنْ يَعْمَلْ</span> (Mey-Ya\'mel) - <span class="arabic-inline">مِنْ وَالٍ</span> (Miv-Vâl)' },
+            { title: 'İdgam Bila Gunne', desc: 'Tenvin veya Sakin Nun\'dan sonra <b>(ل , ر) Lam veya Ra</b> harfleri gelirse gunnesiz (genizden ses getirmeden, sadece katarak) idgam yapılır.<br><br><b>Örnek:</b> <span class="arabic-inline">مِنْ رَبِّهِمْ</span> (Mir-Rabbihim)' },
+            { title: 'İdgam-ı Misleyn', desc: 'Mahreçleri ve sıfatları tamamen aynı olan iki harfin yan yana gelmesidir. Birinci harf sakin, ikinci harf harekeli olursa birincisi ikincisine idgam edilir (şeddelenir).<br><br><b>Örnek:</b> <span class="arabic-inline">قَدْ دَخَلُوا</span> (Kad-Dehalû) okunuşu: Kaddahalû. <br>Not: Eğer harfler Mim veya Nun ise "İdgam-ı Misleyn Meal Gunne" olur ve 1.5 elif tutulur.' },
+            { title: 'İdgam-ı Mütecaniseyn', desc: 'Mahreçleri (Çıkış yerleri) aynı, fakat sıfatları farklı olan harflerin birbirine idgam edilmesidir.<br><br><b>Grupları:</b><ul><li><b>1. Grup (Tı, Dal, Te):</b> <span class="arabic-inline">ط د ت</span> (Örn: <span class="arabic-inline">قَدْ تَبَيَّنَ</span> -> Kat-Tebeyyene)</li><li><b>2. Grup (Zı, Zel, Se):</b> <span class="arabic-inline">ظ ذ ث</span> (Örn: <span class="arabic-inline">يَلْهَثْ ذَلِكَ</span> -> Yelhez-Zâlik)</li><li><b>3. Grup (Be, Mim):</b> <span class="arabic-inline">ب م</span> (Örn: <span class="arabic-inline">يَا بُنَيَّ ارْكَبْ مَعَنَا</span> -> İrkem-Me\'anâ)</li></ul>' },
+            { title: 'İdgam-ı Mütekaribeyn', desc: 'Mahreçleri ve sıfatları birbirine yakın olan harflerin idgamıdır. Kur\'an\'da sadece iki grupta gerçekleşir:<br><br><b>Grupları:</b><ul><li><b>1. Grup (Lam ve Ra):</b> Lam sakin, Ra harekeli gelirse. (Örn: <span class="arabic-inline">قُلْ رَبِّ</span> -> Kur-Rabbi)</li><li><b>2. Grup (Kaf ve Kef):</b> Kaf sakin, Kef harekeli gelirse. (Örn: <span class="arabic-inline">أَلَمْ نَخْلُقْكُمْ</span> -> Elem nahlukkum)</li></ul>' },
+            { title: 'İhfa', desc: 'Tenvin veya Sakin Nun\'dan sonra 15 İhfa harfinden biri gelirse, Nun sesi genizde (Gunne ile) gizlenerek 1.5 elif miktarı tutulur.<br><br><b>Örnek:</b> <span class="arabic-inline">مِنْ قَبْلِ</span> (Min Kabli)' },
+            { title: 'İzhar', desc: 'Tenvin veya Sakin Nun\'dan sonra Boğaz harflerinden biri (<span class="arabic-inline">ء ح خ ع غ هـ</span>) gelirse, Nun sesi gizlenmeden, idgam edilmeden, net ve açık okunur.<br><br><b>Örnek:</b> <span class="arabic-inline">مِنْ خَوْفٍ</span> (Min Havf)' },
+            { title: 'İklab', desc: 'Tenvin veya Sakin Nun\'dan sonra <b>"Bâ (ب)"</b> harfi gelirse, Nun sesi "Mim" harfine çevrilir ve dudaklar hafif kapatılarak genizden (Gunne ile) okunur.<br><br><b>Örnek:</b> <span class="arabic-inline">مِنْ بَعْدِ</span> (Mim-Ba\'di)' },
+            { title: 'Kalkale', desc: 'Kalkale harfleri (<span class="arabic-inline">ق ط ب ج د</span> - Kutbu Ced) kelimenin ortasında veya sonunda sakin (cezimli) olarak gelirse, mahreçleri kuvvetlice sarsılarak (yankı yapılarak) okunur.<br><br><b>Örnek:</b> <span class="arabic-inline">اَحَدٌ</span> (Ehad)' },
+            { title: 'Hükmü\'r-Râ (Ra Harfinin Okunuşu)', desc: 'Ra harfi duruma göre kalın veya ince okunur:<br><ul><li><b>Kalın Okunduğu Yerler:</b> Ra\'nın harekesi üstün veya ötre ise. Ra sakin, bir önceki harf üstün veya ötre ise. (Örn: Errahmani)</li><li><b>İnce Okunduğu Yerler:</b> Ra\'nın harekesi esre ise. Ra sakin, bir önceki harf esre ise. (Örn: Fir\'avne)</li></ul>' },
+            { title: 'Lafzatullah (Allah Lafzı)', desc: 'Allah (الله) lafzındaki "Lam" harfinin okunuşu:<br><ul><li><b>Kalın:</b> Lafzatullahtan önceki harfin harekesi üstün veya ötre ise kalın okunur. (Örn: Nasrullahi)</li><li><b>İnce:</b> Lafzatullahtan önceki harfin harekesi esre ise ince okunur. (Örn: Bismillahi)</li></ul>' },
+            { title: 'Sekte', desc: 'Kur\'an okurken nefes almadan, sesi kısa bir süre (yaklaşık 1 elif miktarı) kesip okumaya devam etmektir. Asım kıraatine göre Kur\'an-ı Kerim\'de 4 yerde sekte vardır:<br><ul><li>Kehf Suresi (1. ayet sonu - 2. ayet başı)</li><li>Yasin Suresi (52. ayet)</li><li>Kıyame Suresi (27. ayet)</li><li>Mutaffifin Suresi (14. ayet)</li></ul>' }
+,
+            { title: 'İhfa-i Şefevî (Dudak İhfası)', desc: 'Sakin Mim\'den sonra <b>Bâ (ب)</b> gelirse mim dudaklarda hafifçe gizlenir ve gunne ile tutulur.' },
+        ];
+
+        /* VERİTABANI: SIFATLAR */
+        const SifatData = [
+            {
+                category: "A. Zıddı (Karşıtı) Olan Sıfatlar",
+                items: [
+                    { title: 'Hems (Nefes Akması) / Cehr (Nefes Tutulması)', harfler: 'Hems: ف ح ث هـ ش خ ص س ك ت / Cehr: Geriye kalanlar', desc: '<b>Hems:</b> Mahrece dayanmanın zayıf olmasından dolayı, harf okunurken nefesin akmasıdır. (Fesahsehu Şahsün Seket)<br><b>Cehr:</b> Mahrece kuvvetli dayanıldığından nefesin akmaması, sesin gür çıkmasıdır.' },
+                    { title: 'Şiddet / Rihvet / Beyniyye', harfler: 'Şiddet: أ ج د ق ط ب ك ت / Beyniyye: ل ن ع م ر', desc: '<b>Şiddet:</b> Mahrece tam dayanıldığından sesin akmamasıdır. (Ecid Katın Beket)<br><b>Beyniyye:</b> Sesin tam akması ile tam hapsolması arası orta bir durumdur. (Lin Ömer)<br><b>Rihvet:</b> Geriye kalan harflerdir. Ses mahreçte serbestçe akar.' },
+                    { title: 'İstila (Kalınlık) / İstifal (İncelik)', harfler: 'İstila: خ ص ض غ ط ق ظ / İstifal: Geriye kalanlar', desc: '<b>İstila:</b> Dilin arka kökünün üst damağa doğru kalkması ve sesin kalın, dolgun çıkmasıdır. (Hussa Dagtın Kız)<br><b>İstifal:</b> Dilin damağa kalkmaması ve sesin ince çıkmasıdır.' },
+                    { title: 'İtbak (Kapanma) / İnfitah (Açılma)', harfler: 'İtbak: ص ض ط ظ / İnfitah: Geriye kalanlar', desc: '<b>İtbak:</b> Dilin orta ve arka kısmının üst damağa yapışması/kapanmasıdır. En kuvvetli kalınlık sıfatıdır.<br><b>İnfitah:</b> Dil ile damak arasının açık kalmasıdır.' },
+                    { title: 'İzlak (Kolaylık) / Ismat (Zorluk)', harfler: 'İzlak: ف ر م ن ل ب / Ismat: Geriye kalanlar', desc: '<b>İzlak:</b> Harfin dudak veya dil ucundan kolayca, akıcı çıkmasıdır. (Ferra Min Lüb)<br><b>Ismat:</b> Çıkışının nispeten daha ağır ve külfetli olmasıdır.' }
+                ]
+            },
+            {
+                category: "B. Zıddı (Karşıtı) Olmayan Sıfatlar",
+                items: [
+                    { title: 'Safîr (Islık/Kuş Sesi)', harfler: 'ص - ز - س', desc: 'Bu harfler okunurken dudaklar arasından veya dişlerin arasından kuş veya ıslık sesine benzer keskin, ince bir ses çıkar.' },
+                    { title: 'Kalkale (Sarsma)', harfler: 'ق - ط - ب - ج - د', desc: 'Sakin olduklarında mahrecin kuvvetlice sarsılması ve sesin yankılanmasıdır. (Kutbu Ced)' },
+                    { title: 'Lîn (Yumuşaklık)', harfler: 'Sakin Vav (و) ve Sakin Ye (ي)', desc: 'Kendinden önceki harf üstünlü, kendileri sakin (cezimli) olduklarında külfetsiz, yumuşak bir şekilde akarak okunmalarıdır.' },
+                    { title: 'İnhiraf (Meyletme)', harfler: 'ل - ر', desc: 'Lam ve Ra harflerinin kendi mahreçlerinden çıkarken dil ucuna veya sırtına doğru hafifçe kayması/meyletmesidir.' },
+                    { title: 'Tekrîr (Titreme)', harfler: 'ر', desc: 'Ra harfi okunurken dil ucunun hafifçe titremesidir. (Bu titremeyi abartıp birden fazla Ra varmış gibi okumaktan kaçınılmalıdır).' },
+                    { title: 'Tefeşşî (Yayılma)', harfler: 'ش', desc: 'Şin harfi okunurken sesin ağız içinde, dil ile damak arasında yayılıp dağılmasıdır.' },
+                    { title: 'İstitâle (Uzama)', harfler: 'ض', desc: 'Dad harfi okunurken dilin kenarlarının yavaşça azı dişlerine doğru kayarak sesin mahreç boyunca uzamasıdır.' }
+                ]
+            }
+        ];
+
+        /* ANA TECVİT UYGULAMASI */
+        const App = {
+            activeTab: 'mahrec',
+            selectedLetterIdx: 0,
+            lastOpenedRuleTitle: '',
+
+            init: function() {
+                lucide.createIcons();
+                this.renderMahreclers();
+                this.renderTecvitList(TecvitData);
+                this.renderSifatList();
+                HarfKarti.grid();
+                Calis.init();
+                Mukattaa.render();
+            },
+
+            switchTab: function(tabId) {
+                this.activeTab = tabId;
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    btn.classList.remove('bg-amber-50', 'text-amber-700', 'border-amber-200', 'bg-emerald-100', 'text-emerald-800', 'border-emerald-300');
+                    if (btn.id === 'btn-hoca') {
+                        btn.classList.add('text-emerald-700', 'hover:bg-emerald-50', 'border-transparent');
+                    } else {
+                        btn.classList.add('text-slate-600', 'hover:bg-slate-50', 'border-transparent');
+                    }
+                });
+
+                const activeBtn = document.getElementById('btn-' + tabId);
+                if (activeBtn) {
+                    activeBtn.classList.remove('text-slate-600', 'hover:bg-slate-50', 'text-emerald-700', 'hover:bg-emerald-50', 'border-transparent');
+                    if (tabId === 'hoca') {
+                        activeBtn.classList.add('bg-emerald-100', 'text-emerald-800', 'border-emerald-300');
+                    } else {
+                        activeBtn.classList.add('bg-amber-50', 'text-amber-700', 'border-amber-200');
+                    }
+                }
+
+                document.querySelectorAll('.tab-content').forEach(c => {
+                    c.classList.add('hidden');
+                    c.classList.remove('flex', 'flex-col', 'md:flex-row', 'lg:flex-row');
+                });
+
+                const targetContent = document.getElementById('tab-' + tabId);
+                if (!targetContent) return;
+                targetContent.classList.remove('hidden');
+
+                if (tabId === 'mahrec') {
+                    targetContent.classList.add('flex', 'flex-col', 'lg:flex-row');
+                } else if (tabId === 'hoca') {
+                    targetContent.classList.add('flex', 'flex-col', 'md:flex-row');
+                }
+            },
+
+            renderMahreclers: function() {
+                const grid = document.getElementById('harflerGrid');
+                let html = '';
+                HarflerData.forEach((h, index) => {
+                    html += `
+                    <div id="harf-card-${index}" class="harf-kutu bg-white border border-slate-200 rounded-xl p-2 flex flex-col items-center justify-center h-20 ${index === this.selectedLetterIdx ? 'active border-amber-500 bg-amber-50' : ''}" onclick="App.showMahrecDetay(${index})">
+                        <span class="text-3xl font-arabic font-bold text-slate-800">${h.char}</span>
+                        <span class="text-[10px] font-bold text-slate-500 uppercase mt-1 truncate max-w-full">${escHtml(h.name)}</span>
+                    </div>`;
+                });
+                grid.innerHTML = html;
+            },
+
+            showMahrecDetay: function(index) {
+                const data = HarflerData[index];
+                if (!data) return null;
+                this.selectedLetterIdx = index;
+
+                document.querySelectorAll('.harf-kutu').forEach(k => {
+                    k.classList.remove('active', 'border-amber-500', 'bg-amber-50');
+                });
+                const el = document.getElementById(`harf-card-${index}`);
+                if (el) {
+                    el.classList.add('active', 'border-amber-500', 'bg-amber-50');
+                    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }
+
+                document.getElementById('detayHarf').innerText = data.char;
+                document.getElementById('detayIsim').innerText = data.name;
+                document.getElementById('detayBolge').innerText = data.bolge;
+                document.getElementById('detayAciklama').innerText = data.desc;
+
+                const box = document.getElementById('mahrecDetayKutusu');
+                box.classList.add('scale-95', 'opacity-70');
+                setTimeout(() => box.classList.remove('scale-95', 'opacity-70'), 130);
+                return data;
+            },
+
+            askCurrentLetterToTeacher: function() {
+                const h = HarflerData[this.selectedLetterIdx];
+                if (!h) return;
+                this.switchTab('hoca');
+                document.getElementById('chatInput').value = `${h.name} (${h.char}) harfinin mahrecini, tüm sıfatlarını ve okurken dikkat edilmesi gereken incelikleri örneklerle anlatır mısın?`;
+                ChatApp.sendMessage();
+            },
+
+            renderTecvitList: function(list) {
+                const container = document.getElementById('tecvitListesi');
+                let html = '';
+                list.forEach((t) => {
+                    const idx = TecvitData.indexOf(t);
+                    html += `
+                    <div id="tecvit-rule-${idx}" data-title="${escHtml(normalizeTr(t.title))}" class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs hover:border-indigo-300 transition-colors">
+                        <div class="p-4 cursor-pointer bg-slate-50/90 flex justify-between items-center group" onclick="App.toggleRuleCard(${idx})">
+                            <h3 class="font-bold text-indigo-800 text-sm sm:text-base">${escHtml(t.title)}</h3>
+                            <i data-lucide="chevron-down" id="tecvit-chevron-${idx}" class="w-5 h-5 text-slate-400 group-hover:text-indigo-600 transition-transform"></i>
+                        </div>
+                        <div id="tecvit-body-${idx}" class="p-5 bg-white hidden border-t border-slate-100 text-slate-700 text-xs sm:text-sm leading-relaxed rich-desc">
+                            ${t.desc}
+                            ${EkUI.kuralEki(t.title)}
+                        </div>
+                    </div>`;
+                });
+                container.innerHTML = html || '<p class="text-center text-slate-400 text-xs py-8 italic">Aramanızla eşleşen tecvit kuralı bulunamadı.</p>';
+                lucide.createIcons();
+            },
+
+            toggleRuleCard: function(idx, forceOpen = false) {
+                const body = document.getElementById(`tecvit-body-${idx}`);
+                const chev = document.getElementById(`tecvit-chevron-${idx}`);
+                if (!body) return;
+                if (forceOpen) body.classList.remove('hidden');
+                else body.classList.toggle('hidden');
+                if (chev) chev.classList.toggle('rotate-180', !body.classList.contains('hidden'));
+                if (!body.classList.contains('hidden') && TecvitData[idx]) {
+                    this.lastOpenedRuleTitle = TecvitData[idx].title;
+                }
+            },
+
+            filterTecvitRules: function() {
+                const q = normalizeTr(document.getElementById('tecvitSearchInput')?.value || '');
+                const filtered = TecvitData.filter(t =>
+                    !q || normalizeTr(t.title).includes(q) || normalizeTr(stripHtml(t.desc)).includes(q)
+                );
+                this.renderTecvitList(filtered);
+            },
+
+            renderSifatList: function() {
+                const container = document.getElementById('sifatListesi');
+                let html = '';
+                SifatData.forEach(cat => {
+                    html += `<div>
+                        <h3 class="text-lg md:text-xl font-bold text-slate-700 mb-4 border-b-2 border-rose-200 pb-2">${escHtml(cat.category)}</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">`;
+                    cat.items.forEach(s => {
+                        html += `
+                        <div class="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 shadow-2xs hover:shadow-md transition-shadow">
+                            <h4 class="font-bold text-rose-600 mb-2 text-sm sm:text-base">${escHtml(s.title)}</h4>
+                            <div class="bg-slate-50 p-2 rounded-lg text-center text-lg font-arabic font-bold text-slate-800 mb-3 border border-slate-100" dir="rtl">${escHtml(s.harfler)}</div>
+                            <div class="text-xs text-slate-600 leading-relaxed rich-desc">${s.desc}</div>
+                        </div>`;
+                    });
+                    html += `</div></div>`;
+                });
+                container.innerHTML = html;
+            }
+        };
+
+        /* SANAL TECVİT HOCASI SOHBETİ */
+        const ChatApp = {
+            questions: JSON.parse(localStorage.getItem('tecvit_asked_questions') || '[]'),
+            lastAnswer: '',
+
+            init: function() {
+                this.renderQuestionHistory();
+            },
+
+            sendMessage: async function(e) {
+                if (e && e.preventDefault) e.preventDefault();
+                const inputEl = document.getElementById('chatInput');
+                const text = (inputEl.value || '').trim();
+                if (!text) return { ok: false, message: 'Soru boş.' };
+
+                if (ApiManager.getKeys().length === 0) {
+                    UI.alert("Lütfen sağ üstteki API Ayarı butonundan Gemini API Key girin.");
+                    ApiManager.openModal();
+                    return { ok: false, message: 'API Key eksik.' };
+                }
+
+                this.addBubble(escHtml(text), 'user');
+                this.addQuestionToHistory(text);
+                inputEl.value = '';
+
+                const loadingId = 'loading-' + Date.now();
+                this.addBubble('<i data-lucide="loader-2" class="w-4 h-4 animate-spin inline mr-2 text-emerald-600"></i>Hoca düşünüyor...', 'ai', loadingId);
+
+                const prompt = `Sen çok bilgili, şefkatli ve uzman bir Kur'an-ı Kerim tecvit ve kıraat hocasısın (Medrese Hocası).
+Kullanıcıya İslami adap çerçevesinde, detaylı, öğretici ve somut Kur'an örnekleriyle cevap ver.
+Medrese terminolojisini (İstila, İtbak, İhfa, Kalkale vb.) anlaşılır şekilde açıkla ve önemli yerleri **kalın** yaz.
+
+Öğrencinin Sorusu: ${text}`;
+
+                try {
+                    const answer = await ApiManager.callGemini([{ text: prompt }]);
+                    this.lastAnswer = answer;
+                    document.getElementById(loadingId)?.remove();
+                    const formatted = escHtml(answer)
+                        .replace(/\*\*(.*?)\*\*/g, '<strong class="text-emerald-950">$1</strong>')
+                        .replace(/\n/g, '<br>');
+                    this.addBubble(formatted, 'ai');
+                    return { ok: true, answer };
+                } catch (err) {
+                    document.getElementById(loadingId)?.remove();
+                    this.addBubble(`<span class="text-rose-600 font-bold">Hata: ${escHtml(err.message)}</span>`, 'ai');
+                    return { ok: false, message: err.message };
+                }
+            },
+
+            addQuestionToHistory: function(text) {
+                if (!this.questions.includes(text)) {
+                    this.questions.unshift(text);
+                    if (this.questions.length > 50) this.questions = this.questions.slice(0, 50);
+                    localStorage.setItem('tecvit_asked_questions', JSON.stringify(this.questions));
+                    this.renderQuestionHistory();
+                }
+            },
+
+            renderQuestionHistory: function() {
+                const container = document.getElementById('questionHistoryList');
+                if (!container) return;
+                if (this.questions.length === 0) {
+                    container.innerHTML = '<div class="text-[11px] text-slate-400 text-center italic mt-4">Henüz soru sormadınız.</div>';
+                    return;
+                }
+                container.innerHTML = this.questions.map((q, idx) => `
+                    <div onclick="ChatApp.reuseQuestion(${idx})" class="px-3 py-2 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:border-emerald-300 hover:text-emerald-700 hover:bg-emerald-50 cursor-pointer transition-colors line-clamp-2 shadow-2xs" title="Tekrar sormak için tıklayın">
+                        ${escHtml(q)}
+                    </div>`).join('');
+            },
+
+            reuseQuestion: function(idx) {
+                const q = this.questions[idx];
+                if (!q) return;
+                const input = document.getElementById('chatInput');
+                input.value = q;
+                input.focus();
+            },
+
+            clearQuestionHistory: function() {
+                UI.confirm("Sorduğunuz soruların geçmişini silmek istiyor musunuz?", () => {
+                    this.questions = [];
+                    localStorage.removeItem('tecvit_asked_questions');
+                    this.renderQuestionHistory();
+                });
+            },
+
+            clearChatScreen: function() {
+                UI.confirm("Mevcut sohbet ekranını temizlemek istiyor musunuz?", () => {
+                    document.getElementById('chatMessages').innerHTML = `
+                    <div class="flex items-start">
+                        <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center mr-2.5 shrink-0 border border-emerald-200">
+                            <i data-lucide="book-open" class="w-4 h-4 text-emerald-600"></i>
+                        </div>
+                        <div class="chat-bubble-ai px-3.5 py-2.5 rounded-2xl rounded-tl-none border border-slate-200 shadow-2xs text-xs sm:text-sm text-slate-700 max-w-[88%]">
+                            Sohbet temizlendi. Yeni sorularını bekliyorum değerli kardeşim.
+                        </div>
+                    </div>`;
+                    lucide.createIcons();
+                });
+            },
+
+            addBubble: function(htmlContent, type, id = null) {
+                const container = document.getElementById('chatMessages');
+                const isUser = type === 'user';
+                const html = `
+                <div class="flex items-start ${isUser ? 'flex-row-reverse' : ''}" ${id ? `id="${id}"` : ''}>
+                    <div class="w-8 h-8 rounded-full ${isUser ? 'bg-slate-200' : 'bg-emerald-100 border border-emerald-200'} flex items-center justify-center ${isUser ? 'ml-2.5' : 'mr-2.5'} shrink-0">
+                        <i data-lucide="${isUser ? 'user' : 'book-open'}" class="w-4 h-4 ${isUser ? 'text-slate-500' : 'text-emerald-600'}"></i>
+                    </div>
+                    <div class="${isUser ? 'chat-bubble-user' : 'chat-bubble-ai'} px-3.5 py-2.5 rounded-2xl ${isUser ? 'rounded-tr-none' : 'rounded-tl-none'} border ${isUser ? 'border-emerald-200' : 'border-slate-200'} shadow-2xs text-xs sm:text-sm text-slate-800 max-w-[88%] leading-relaxed">
+                        ${htmlContent}
+                    </div>
+                </div>`;
+                container.insertAdjacentHTML('beforeend', html);
+                lucide.createIcons();
+                container.scrollTop = container.scrollHeight;
+            }
+        };
+
+        /* =========================================================
+           TAM YETKİLİ SESLİ HOCA KOMUT KÖPRÜSÜ (window.HocaBridge)
+           ========================================================= */
+        window.HocaBridge = {
+            getContext: function() {
+                const h = HarflerData[App.selectedLetterIdx] || HarflerData[0];
+                return {
+                    activeModule: 'tecvit',
+                    activeTab: App.activeTab,
+                    selectedLetter: `${h.name} (${h.char}) — Bölge: ${h.bolge} — Tarif: ${h.desc}`,
+                    lastOpenedRule: App.lastOpenedRuleTitle || 'Yok',
+                    lastTeacherAnswer: (ChatApp.lastAnswer || '').slice(0, 500)
+                };
+            },
+
+            execute: async function(action, args = {}) {
+                try {
+                    switch (action) {
+                        case 'openMukattaa': {
+                            App.switchTab('mukattaa');
+                            return Mukattaa.show(args.text);
+                        }
+
+                        case 'printLetter': {
+                            App.switchTab('calis');
+                            const q = String(args.text || '').trim();
+                            const fold = v => String(v).toLocaleLowerCase('tr-TR').replace(/[âîû]/g, x => ({ 'â': 'a', 'î': 'i', 'û': 'u' })[x]);
+                            const i = HARF_DIZI.findIndex(h => h.char === q || fold(h.name) === fold(q));
+                            if (q && i < 0) return { ok: false, message: `'${q}' harfi bulunamadı.` };
+                            Calis.yazdir(i < 0 ? undefined : i);
+                            return { ok: true, message: 'Yazdırma penceresi açılıyor.' };
+                        }
+
+                        case 'switchTab': {
+                            const t = normalizeTr(args.extra || args.text || 'mahrec');
+                            if (t.includes('mukatta')) App.switchTab('mukattaa');
+                            else if (t.includes('calis')) App.switchTab('calis');
+                            else if (t.includes('tecvit') || t.includes('kural')) App.switchTab('tecvit');
+                            else if (t.includes('sifat')) App.switchTab('sifat');
+                            else if (t.includes('hoca') || t.includes('sohbet') || t.includes('sor')) App.switchTab('hoca');
+                            else App.switchTab('mahrec');
+                            return { ok: true, message: `Tecvit modülünde '${App.activeTab}' sekmesine geçildi.` };
+                        }
+
+                        case 'showLetter': {
+                            const q = normalizeTr(args.text || args.extra || '');
+                            const raw = String(args.text || '').trim();
+                            if (!q && !raw) return { ok: false, message: 'Harf adı belirtilmedi.' };
+                            // Ş ile S karışmasın diye önce Türkçe harfleri koruyarak eşleştir
+                            const soft = v => String(v || '').trim().toLocaleLowerCase('tr-TR').replace(/â/g, 'a').replace(/î/g, 'i').replace(/\s+harf.*$/, '');
+                            const wanted = soft(args.text || args.extra);
+                            const exact = HarflerData.findIndex(h => h.char === raw || soft(h.name) === wanted);
+                            const idx = exact !== -1 ? exact : HarflerData.findIndex(h =>
+                                h.char === raw ||
+                                normalizeTr(h.name) === q ||
+                                (h.aliases || []).some(a => normalizeTr(a) === q)
+                            );
+                            const fuzzyIdx = idx !== -1 ? idx : HarflerData.findIndex(h =>
+                                normalizeTr(h.name).includes(q) || q.includes(normalizeTr(h.name))
+                            );
+                            if (fuzzyIdx === -1) return { ok: false, message: `'${raw || q}' harfi bulunamadı.` };
+                            App.switchTab('mahrec');
+                            const data = App.showMahrecDetay(fuzzyIdx);
+                            return {
+                                ok: true,
+                                message: `${data.name} (${data.char}) harfi açıldı.`,
+                                bolge: data.bolge,
+                                aciklama: data.desc
+                            };
+                        }
+
+                        case 'openRule': {
+                            const q = normalizeTr(args.text || args.extra || '');
+                            if (!q) return { ok: false, message: 'Tecvit kuralı adı belirtilmedi.' };
+                            App.switchTab('tecvit');
+                            const searchInp = document.getElementById('tecvitSearchInput');
+                            if (searchInp) searchInp.value = '';
+                            App.renderTecvitList(TecvitData);
+                            const idx = TecvitData.findIndex(t => normalizeTr(t.title).includes(q) || q.includes(normalizeTr(t.title)));
+                            if (idx === -1) return { ok: false, message: `'${args.text}' kuralı listede bulunamadı.` };
+                            App.toggleRuleCard(idx, true);
+                            document.getElementById(`tecvit-rule-${idx}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            return {
+                                ok: true,
+                                title: TecvitData[idx].title,
+                                content: stripHtml(TecvitData[idx].desc)
+                            };
+                        }
+
+                        case 'askTecvitTeacher': {
+                            const q = (args.text || '').trim();
+                            if (!q) return { ok: false, message: 'Tecvit Hocasına sorulacak soru boş.' };
+                            App.switchTab('hoca');
+                            document.getElementById('chatInput').value = q;
+                            return await ChatApp.sendMessage();
+                        }
+
+                        default:
+                            return { ok: false, message: `Tecvit modülünde bilinmeyen komut: ${action}` };
+                    }
+                } catch (e) {
+                    return { ok: false, message: 'Tecvit modülü komut hatası: ' + e.message };
+                }
+            }
+        };
+
+        /* ANA SAYFADAN YÜKLENEN YAMALARI ÇALIŞTIR */
+        function runSavedModulePatches() {
+            try {
+                const list = JSON.parse(localStorage.getItem('islami_patches_tecvit') || '[]');
+                list.forEach(p => { try { (new Function(p.code))(); } catch (e) {} });
+            } catch (e) {}
+        }
+
+/* =========================================================
+   EK: Kur'an örnekleri, cümle örnekleri, Harf Kartı ve Arapça Harf Çalış
+   ========================================================= */
+/* Kur'an örnekleri mushaf metninden otomatik çekildi (quran-json, Osmanî metin) */
+const ORNEK = {"kural": {"lafza": [["بِسْمِ ٱللَّهِ", "Fatiha 1:1", "ince"], ["هُوَ ٱللَّهُ", "Ihlas 112:1", "kalın"], ["نَصْرُ ٱللَّهِ", "Nasr 110:1", "kalın"], ["دِينِ ٱللَّهِ", "Nasr 110:2", "ince"], ["نَارُ ٱللَّهِ", "Humeze 104:6", "kalın"], ["دُونِ ٱللَّهِ", "Yasin 36:74", "ince"]], "ra": [["ٱلرَّحْمَٰنِ", "Fatiha 1:1", "kalın (üstün/ötre)"], ["ٱلرَّحِيمِ", "Fatiha 1:1", "kalın (üstün/ötre)"], ["بِرَبِّ", "Nas 114:1", "kalın (üstün/ötre)"], ["شَرِّ", "Nas 114:4", "ince (esre)"], ["وَٱسْتَغْفِرْهُ", "Nasr 110:3", "sakin, ince (önü esre)"], ["وَٱنْحَرْ", "Kevser 108:2", "sakin, kalın (önü üstün/ötre)"], ["رِحْلَةَ", "Kureys 106:2", "ince (esre)"], ["وَأَرْسَلَ", "Fil 105:3", "sakin, kalın (önü üstün/ötre)"], ["وَٱلْعَصْرِ", "Asr 103:1", "ince (esre)"], ["وَفِرْعَوْنَ", "Fecr 89:10", "sakin, ince (önü esre)"]], "tabii": [["ٱلرَّحْمَٰنِ", "Fatiha 1:1", ""], ["ٱلْعَٰلَمِينَ", "Fatiha 1:2", ""], ["أَعُوذُ", "Nas 114:1", ""], ["إِلَٰهِ", "Nas 114:3", ""], ["غَاسِقٍ", "Felak 113:3", ""], ["ٱلنَّفَّـٰثَٰتِ", "Felak 113:4", ""]], "ariz": [["ٱلرَّحِيمِ", "Fatiha 1:1", ""], ["ٱلْعَٰلَمِينَ", "Fatiha 1:2", ""], ["ٱلنَّاسِ", "Nas 114:1", ""], ["ٱلْخَنَّاسِ", "Nas 114:4", ""], ["ٱلْكَٰفِرُونَ", "Kafirun 109:1", ""], ["تَعْبُدُونَ", "Kafirun 109:2", ""]], "izhar": [["أَنْعَمْتَ", "Fatiha 1:7", "ع"], ["غَاسِقٍ إِذَا", "Felak 113:3", "إ"], ["حَاسِدٍ إِذَا", "Felak 113:5", "إ"], ["كُفُوًا أَحَدُۢ", "Ihlas 112:4", "أ"], ["عَنْهُ", "Tebbet 111:2", "ه"], ["وَٱنْحَرْ", "Kevser 108:2", "ح"]], "lazim": [["قٓ", "Kaf 50:1", "harf-i lâzım"], ["نٓ", "Kalem 68:1", "harf-i lâzım"], ["الٓمٓ", "Bakara 2:1", "harf-i lâzım"], ["ٱلضَّآلِّينَ", "Fatiha 1:7", "kelime-i müsakkale"], ["ضَآلًّا", "Duha 93:7", "kelime-i müsakkale"], ["تَحَـٰٓضُّونَ", "Fecr 89:18", "kelime-i müsakkale"], ["لَضَآلُّونَ", "Mutaffifin 83:32", "kelime-i müsakkale"], ["ٱلصَّآخَّةُ", "Abese 80:33", "kelime-i müsakkale"], ["ٱلطَّآمَّةُ", "Naziat 79:34", "kelime-i müsakkale"], ["ءَآلْـَٰٔنَ", "Yunus 10:51", "kelime-i muhaffefe"]], "ihfa": [["مِن شَرِّ", "Nas 114:4", "ش"], ["وَمِن شَرِّ", "Felak 113:3", "ش"], ["نَارًا ذَاتَ", "Tebbet 111:3", "ذ"], ["أَنتُمْ", "Kafirun 109:3", "ت"], ["عَن صَلَاتِهِمْ", "Maun 107:5", "ص"], ["مِّن جُوعٍ", "Kureys 106:4", "ج"]], "kalkale": [["ٱلْفَلَقِ", "Felak 113:1", "ق (durunca)"], ["خَلَقَ", "Felak 113:2", "ق (durunca)"], ["أَحَدٌ", "Ihlas 112:1", "د (durunca)"], ["ٱلصَّمَدُ", "Ihlas 112:2", "د (durunca)"], ["وَتَبَّ", "Tebbet 111:1", "ب (durunca)"], ["كَسَبَ", "Tebbet 111:2", "ب (durunca)"]], "bila": [["يَكُن لَّهُۥ", "Ihlas 112:4", "ل"], ["فَوَيْلٌ لِّلْمُصَلِّينَ", "Maun 107:4", "ل"], ["وَيْلٌ لِّكُلِّ", "Humeze 104:1", "ل"], ["هُمَزَةٍ لُّمَزَةٍ", "Humeze 104:1", "ل"], ["عِيشَةٍ رَّاضِيَةٍ", "Karia 101:7", "ر"], ["يَوْمَئِذٍ لَّخَبِيرُۢ", "Adiyat 100:11", "ل"]], "munfasil": [["يَدَآ أَبِي", "Tebbet 111:1", ""], ["مَآ أَغْنَىٰ", "Tebbet 111:2", ""], ["لَآ أَعْبُدُ", "Kafirun 109:2", ""], ["وَلَآ أَنتُمْ", "Kafirun 109:3", ""], ["إِنَّآ أَعْطَيْنَٰكَ", "Kevser 108:1", ""], ["ٱلَّذِيٓ أَطْعَمَهُم", "Kureys 106:4", ""]], "gunne": [["لَهَبٍ وَتَبَّ", "Tebbet 111:1", "و"], ["حَبْلٌ مِّن", "Tebbet 111:5", "م"], ["عَابِدٌ مَّا", "Kafirun 109:4", "م"], ["جُوعٍ وَءَامَنَهُم", "Kureys 106:4", "و"], ["بِحِجَارَةٍ مِّن", "Fil 105:4", "م"], ["كَعَصْفٍ مَّأْكُولِۭ", "Fil 105:5", "م"]], "muttasil": [["جَآءَ", "Nasr 110:1", ""], ["يُرَآءُونَ", "Maun 107:6", ""], ["ٱلشِّتَآءِ", "Kureys 106:2", ""], ["جَآءَتْهُمُ", "Beyyine 98:4", ""], ["حُنَفَآءَ", "Beyyine 98:5", ""], ["ٱلْمَلَـٰٓئِكَةُ", "Kadir 97:4", ""]], "mutecanis": [["عَبَدتُّمْ", "Kafirun 109:4", "د → ت"], ["أَرَدتُّمْ", "Bakara 2:233", "د → ت"], ["وَدَّت طَّآئِفَةٌ", "Ali Imran 3:69", "ت → ط"], ["وَقَالَت طَّآئِفَةٌ", "Ali Imran 3:72", "ت → ط"], ["إِذ ظَّلَمُوٓاْ", "Nisa 4:64", "ذ → ظ"], ["أَثْقَلَت دَّعَوَا", "Araf 7:189", "ت → د"], ["أُجِيبَت دَّعْوَتُكُمَا", "Yunus 10:89", "ت → د"], ["ٱرْكَب مَّعَنَا", "Hud 11:42", "ب → م"], ["إِذ ظَّلَمْتُمْ", "Zuhruf 43:39", "ذ → ظ"], ["يَلْهَث ذَّـٰلِكَ", "Araf 7:176", "ث → ذ"], ["أَحَطتُ", "Neml 27:22", "ط → ت"]], "lin": [["قُرَيْشٍ", "Kureys 106:1", ""], ["وَٱلصَّيْفِ", "Kureys 106:2", ""], ["عَيْنَيْنِ", "Beled 90:8", ""], ["وَشَفَتَيْنِ", "Beled 90:9", ""], ["ٱلْمَغْرِبَيْنِ", "Rahman 55:17", ""]], "misleyn": [["أَطْعَمَهُم مِّن", "Kureys 106:4", "م"], ["وَءَامَنَهُم مِّنْ", "Kureys 106:4", "م"], ["عَلَيْهِم مُّؤْصَدَةٌ", "Humeze 104:8", "م"], ["رَبِّهِم مِّن", "Kadir 97:4", "م"], ["مِن نِّعْمَةٍ", "Leyl 92:19", "ن"], ["نَجْعَل لَّهُۥ", "Beled 90:8", "ل"]], "sefevi": [["تَرْمِيهِم بِحِجَارَةٍ", "Fil 105:4", ""], ["رَبَّهُم بِهِمْ", "Adiyat 100:11", ""], ["يَعْلَم بِأَنَّ", "Alak 96:14", ""], ["رَبُّهُم بِذَنۢبِهِمْ", "Sems 91:14", ""], ["عَلَيْهِم بِمُصَيْطِرٍ", "Gasiye 88:22", ""], ["فَبَشِّرْهُم بِعَذَابٍ", "Insikak 84:24", ""]], "iklab": [["لَيُنۢبَذَنَّ", "Humeze 104:4", ""], ["مِنۢ بَعْدِ", "Beyyine 98:4", ""], ["لَنَسْفَعَۢا بِٱلنَّاصِيَةِ", "Alak 96:15", ""], ["مَنۢ بَخِلَ", "Leyl 92:8", ""], ["ٱنۢبَعَثَ", "Sems 91:12", ""], ["بِذَنۢبِهِمْ", "Sems 91:14", ""]], "mutekarib": [["قُل رَّبِّيٓ", "Kehf 18:22", "ل → ر"], ["بَل رَّفَعَهُ", "Nisa 4:158", "ل → ر"], ["فَقُل رَّبُّكُمْ", "Enam 6:147", "ل → ر"], ["وَقُل رَّبِّ", "Isra 17:24", "ل → ر"], ["بَل رَّبُّكُمْ", "Enbiya 21:56", "ل → ر"], ["قُل رَّبِّ", "Muminun 23:93", "ل → ر"]], "sekte": [["عِوَجَا قَيِّمًا", "Kehf 18:1-2", "elif üzerinde sekte"], ["مِن مَّرْقَدِنَا هَٰذَا", "Yasin 36:52", ""], ["وَقِيلَ مَنْ رَاقٍ", "Kiyame 75:27", ""], ["كَلَّا بَلْ رَانَ", "Mutaffifin 83:14", ""]]}, "harf": {"ب": [["بِسْمِ", "Fatiha 1:1", ""], ["بِرَبِّ", "Nas 114:1", ""], ["وَقَبَ", "Felak 113:3", ""], ["تَبَّتْ", "Tebbet 111:1", ""], ["فَسَبِّحْ", "Nasr 110:3", ""], ["أَعْبُدُ", "Kafirun 109:2", ""]], "م": [["بِسْمِ", "Fatiha 1:1", ""], ["مَلِكِ", "Nas 114:2", ""], ["مِن", "Felak 113:2", ""], ["ٱلصَّمَدُ", "Ihlas 112:2", ""], ["مَآ", "Tebbet 111:2", ""], ["بِحَمْدِ", "Nasr 110:3", ""]], "س": [["بِسْمِ", "Fatiha 1:1", ""], ["ٱلنَّاسِ", "Nas 114:1", ""], ["غَاسِقٍ", "Felak 113:3", ""], ["كَسَبَ", "Tebbet 111:2", ""], ["ٱلنَّاسَ", "Nasr 110:2", ""], ["سَاهُونَ", "Maun 107:5", ""]], "ل": [["ٱللَّهِ", "Fatiha 1:1", ""], ["قُلْ", "Nas 114:1", ""], ["ٱلْفَلَقِ", "Felak 113:1", ""], ["ٱللَّهُ", "Ihlas 112:1", ""], ["لَهَبٍ", "Tebbet 111:1", ""], ["لَآ", "Kafirun 109:2", ""]], "ه": [["ٱللَّهِ", "Fatiha 1:1", ""], ["إِلَٰهِ", "Nas 114:3", ""], ["هُوَ", "Ihlas 112:1", ""], ["لَهَبٍ", "Tebbet 111:1", ""], ["إِنَّهُۥ", "Nasr 110:3", ""], ["يَـٰٓأَيُّهَا", "Kafirun 109:1", ""]], "ح": [["ٱلْحَمْدُ", "Fatiha 1:2", ""], ["حَاسِدٍ", "Felak 113:5", ""], ["أَحَدٌ", "Ihlas 112:1", ""], ["حَمَّالَةَ", "Tebbet 111:4", ""], ["فَسَبِّحْ", "Nasr 110:3", ""], ["وَٱنْحَرْ", "Kevser 108:2", ""]], "د": [["ٱلْحَمْدُ", "Fatiha 1:2", ""], ["صُدُورِ", "Nas 114:5", ""], ["ٱلْعُقَدِ", "Felak 113:4", ""], ["أَحَدٌ", "Ihlas 112:1", ""], ["يَدَآ", "Tebbet 111:1", ""], ["دِينِ", "Nasr 110:2", ""]], "ر": [["رَبِّ", "Fatiha 1:2", ""], ["بِرَبِّ", "Nas 114:1", ""], ["شَرِّ", "Felak 113:2", ""], ["نَارًا", "Tebbet 111:3", ""], ["نَصْرُ", "Nasr 110:1", ""], ["لِرَبِّكَ", "Kevser 108:2", ""]], "ك": [["مَٰلِكِ", "Fatiha 1:4", ""], ["مَلِكِ", "Nas 114:2", ""], ["يَكُن", "Ihlas 112:4", ""], ["كَسَبَ", "Tebbet 111:2", ""], ["رَبِّكَ", "Nasr 110:3", ""], ["لَكُمْ", "Kafirun 109:6", ""]], "ي": [["يَوْمِ", "Fatiha 1:4", ""], ["يُوَسْوِسُ", "Nas 114:5", ""], ["يَلِدْ", "Ihlas 112:3", ""], ["يَدَآ", "Tebbet 111:1", ""], ["وَرَأَيْتَ", "Nasr 110:2", ""], ["يَـٰٓأَيُّهَا", "Kafirun 109:1", ""]], "و": [["يَوْمِ", "Fatiha 1:4", ""], ["يُوَسْوِسُ", "Nas 114:5", ""], ["وَمِن", "Felak 113:3", ""], ["هُوَ", "Ihlas 112:1", ""], ["وَتَبَّ", "Tebbet 111:1", ""], ["وَرَأَيْتَ", "Nasr 110:2", ""]], "ن": [["ٱلدِّينِ", "Fatiha 1:4", ""], ["ٱلنَّاسِ", "Nas 114:1", ""], ["أَغْنَىٰ", "Tebbet 111:2", ""], ["نَصْرُ", "Nasr 110:1", ""], ["عَٰبِدُونَ", "Kafirun 109:3", ""], ["إِنَّآ", "Kevser 108:1", ""]], "ء": [["إِيَّاكَ", "Fatiha 1:5", ""], ["أَعُوذُ", "Nas 114:1", ""], ["إِذَا", "Felak 113:3", ""], ["أَحَدٌ", "Ihlas 112:1", ""], ["أَبِي", "Tebbet 111:1", ""], ["جَآءَ", "Nasr 110:1", ""]], "ع": [["نَعْبُدُ", "Fatiha 1:5", ""], ["أَعُوذُ", "Nas 114:1", ""], ["ٱلْعُقَدِ", "Felak 113:4", ""], ["عَنْهُ", "Tebbet 111:2", ""], ["أَعْبُدُ", "Kafirun 109:2", ""], ["يَدُعُّ", "Maun 107:2", ""]], "ط": [["ٱلصِّرَٰطَ", "Fatiha 1:6", ""], ["ٱلْحَطَبِ", "Tebbet 111:4", ""], ["طَعَامِ", "Maun 107:3", ""], ["طَيْرًا", "Fil 105:3", ""], ["تَطَّلِعُ", "Humeze 104:7", ""], ["فَوَسَطْنَ", "Adiyat 100:5", ""]], "ص": [["ٱلصِّرَٰطَ", "Fatiha 1:6", ""], ["صُدُورِ", "Nas 114:5", ""], ["ٱلصَّمَدُ", "Ihlas 112:2", ""], ["سَيَصْلَىٰ", "Tebbet 111:3", ""], ["نَصْرُ", "Nasr 110:1", ""], ["فَصَلِّ", "Kevser 108:2", ""]], "ذ": [["ٱلَّذِينَ", "Fatiha 1:7", ""], ["أَعُوذُ", "Nas 114:1", ""], ["إِذَا", "Felak 113:3", ""], ["ذَاتَ", "Tebbet 111:3", ""], ["ٱلَّذِي", "Maun 107:1", ""], ["هَٰذَا", "Kureys 106:3", ""]], "ت": [["أَنْعَمْتَ", "Fatiha 1:7", ""], ["تَبَّتْ", "Tebbet 111:1", ""], ["وَرَأَيْتَ", "Nasr 110:2", ""], ["أَنتُمْ", "Kafirun 109:3", ""], ["أَرَءَيْتَ", "Maun 107:1", ""], ["ٱلْبَيْتِ", "Kureys 106:3", ""]], "غ": [["غَيْرِ", "Fatiha 1:7", ""], ["غَاسِقٍ", "Felak 113:3", ""], ["أَغْنَىٰ", "Tebbet 111:2", ""], ["لَيَطْغَىٰٓ", "Alak 96:6", ""], ["غَيْرُ", "Tin 95:6", ""], ["فَرَغْتَ", "Insirah 94:7", ""]], "ق": [["قُلْ", "Nas 114:1", ""], ["ٱلْفَلَقِ", "Felak 113:1", ""], ["قُرَيْشٍ", "Kureys 106:1", ""], ["بِٱلْحَقِّ", "Asr 103:3", ""], ["ثَقُلَتْ", "Karia 101:6", ""], ["قَدْحًا", "Adiyat 100:2", ""]], "ش": [["شَرِّ", "Nas 114:4", ""], ["شَانِئَكَ", "Kevser 108:3", ""], ["قُرَيْشٍ", "Kureys 106:1", ""], ["عِيشَةٍ", "Karia 101:7", ""], ["لَشَهِيدٌ", "Adiyat 100:7", ""], ["شَرًّا", "Zilzal 99:8", ""]], "ف": [["فِي", "Nas 114:5", ""], ["ٱلْفَلَقِ", "Felak 113:1", ""], ["كُفُوًا", "Ihlas 112:4", ""], ["فَسَبِّحْ", "Nasr 110:3", ""], ["فَصَلِّ", "Kevser 108:2", ""], ["فَذَٰلِكَ", "Maun 107:2", ""]], "ج": [["ٱلْجِنَّةِ", "Nas 114:6", ""], ["جِيدِهَا", "Tebbet 111:5", ""], ["جَآءَ", "Nasr 110:1", ""], ["جُوعٍ", "Kureys 106:4", ""], ["يَجْعَلْ", "Fil 105:2", ""], ["جَمَعَ", "Humeze 104:2", ""]], "خ": [["خَلَقَ", "Felak 113:2", ""], ["خَوْفِۭ", "Kureys 106:4", ""], ["أَخْلَدَهُۥ", "Humeze 104:3", ""], ["خُسْرٍ", "Asr 103:2", ""], ["خَفَّتْ", "Karia 101:8", ""], ["ٱلْخَيْرِ", "Adiyat 100:8", ""]], "ض": [["يَحُضُّ", "Maun 107:3", ""], ["تَضْلِيلٍ", "Fil 105:2", ""], ["رَّاضِيَةٍ", "Karia 101:7", ""], ["ضَبْحًا", "Adiyat 100:1", ""], ["ٱلْأَرْضُ", "Zilzal 99:1", ""], ["رَّضِيَ", "Beyyine 98:8", ""]], "ز": [["هُمَزَةٍ", "Humeze 104:1", ""], ["زُرْتُمُ", "Tekasur 102:2", ""], ["زُلْزِلَتِ", "Zilzal 99:1", ""], ["تَنَزَّلُ", "Kadir 97:4", ""], ["وِزْرَكَ", "Insirah 94:2", ""], ["يَتَزَكَّىٰ", "Leyl 92:18", ""]], "ث": [["ثُمَّ", "Tekasur 102:4", ""], ["ثَقُلَتْ", "Karia 101:6", ""], ["فَأَثَرْنَ", "Adiyat 100:4", ""], ["تُحَدِّثُ", "Zilzal 99:4", ""], ["فَحَدِّثْ", "Duha 93:11", ""], ["ثَمُودُ", "Sems 91:11", ""]], "ظ": [["ظَهْرَكَ", "Insirah 94:3", ""], ["تَلَظَّىٰ", "Leyl 92:14", ""], ["حَافِظٌ", "Tarik 86:4", ""], ["مَّحْفُوظِۭ", "Buruc 85:22", ""], ["ظَهْرِهِۦ", "Insikak 84:10", ""], ["يَظُنُّ", "Mutaffifin 83:4", ""]]}};
+
+const KURAL_ANAHTAR = {
+    'Medd-i Tabii (Asli Med)': 'tabii', 'Medd-i Muttasıl (Bitişik Med)': 'muttasil', 'Medd-i Munfasıl (Ayrı Med)': 'munfasil',
+    'Medd-i Lazım': 'lazim', 'Medd-i Arız (Kapsamlı Vecihler)': 'ariz', 'Medd-i Lîn': 'lin', 'İdgam Meal Gunne': 'gunne',
+    'İdgam Bila Gunne': 'bila', 'İdgam-ı Misleyn': 'misleyn', 'İdgam-ı Mütecaniseyn': 'mutecanis', 'İdgam-ı Mütekaribeyn': 'mutekarib',
+    'İhfa': 'ihfa', 'İzhar': 'izhar', 'İklab': 'iklab', 'İhfa-i Şefevî (Dudak İhfası)': 'sefevi', 'Kalkale': 'kalkale',
+    'Hükmü\'r-Râ (Ra Harfinin Okunuşu)': 'ra', 'Lafzatullah (Allah Lafzı)': 'lafza', 'Sekte': 'sekte'
+};
+
+/* Alıştırma cümleleri: [Arapça, Türkçe] */
+const CUMLE = {
+    tabii: [['قَالَ أَبِي نَعَمْ','Babam evet dedi.'],['يَقُولُ الْمُدِيرُ','Müdür söylüyor.'],['هٰذَا كِتَابِي','Bu benim kitabımdır.'],['يَصُومُ خَالِدٌ','Halid oruç tutuyor.'],['فِي الدَّارِ بَابٌ','Evde bir kapı var.']],
+    muttasil: [['جَاءَ الْوَلَدُ','Çocuk geldi.'],['السَّمَاءُ صَافِيَةٌ','Gökyüzü açıktır.'],['شَرِبْتُ الْمَاءَ','Suyu içtim.'],['هَبَّ الْهَوَاءُ','Hava (rüzgâr) esti.'],['الشِّتَاءُ بَارِدٌ','Kış soğuktur.']],
+    munfasil: [['يَا أَبِي','Ey babam!'],['فِي أَمَانِ اللَّهِ','Allah’a emanet.'],['إِنِّي أُحِبُّ الْعِلْمَ','Ben ilmi severim.'],['لَا أَعْرِفُ','Bilmiyorum.'],['مَا أَجْمَلَ السَّمَاءَ','Gökyüzü ne güzel!']],
+    lazim: [['هُوَ ضَالٌّ','O yolunu şaşırmıştır.'],['هٰذَا أَمْرٌ خَاصٌّ','Bu özel bir iştir.'],['الدَّابَّةُ فِي الْحَقْلِ','Hayvan tarladadır.'],['الْعَامَّةُ وَالْخَاصَّةُ','Halk ve seçkinler.'],['هٰذِهِ مَادَّةٌ جَدِيدَةٌ','Bu yeni bir derstir (maddedir).']],
+    ariz: [['اللَّهُ رَحِيمٌ','Allah merhametlidir. (رَحِيمْ diye durulur)'],['هٰذَا بَيْتٌ كَبِيرٌ','Bu büyük bir evdir.'],['أَنَا مِنَ الْمُسْلِمِينَ','Ben Müslümanlardanım.'],['فَتَحْتُ الْكِتَابَ','Kitabı açtım.'],['قَامَ الرِّجَالُ','Adamlar kalktı.']],
+    lin: [['هٰذَا بَيْتٌ','Bu bir evdir. (بَيْتْ diye durulur)'],['جَاءَ الصَّيْفُ','Yaz geldi.'],['أَكْرَمْتُ الضَّيْفَ','Misafire ikram ettim.'],['ذَهَبَ الْخَوْفُ','Korku gitti.'],['طَالَ النَّوْمُ','Uyku uzadı.']],
+    gunne: [['مَنْ يَقْرَأُ؟','Kim okuyor?'],['مِنْ مَدْرَسَةٍ','Bir okuldan.'],['هٰذَا قَلَمٌ وَدَفْتَرٌ','Bu bir kalem ve defterdir.'],['إِنْ نَجَحْتَ فَرِحْتُ','Başarırsan sevinirim.'],['وَلَدٌ نَشِيطٌ','Çalışkan bir çocuk.']],
+    bila: [['مِنْ رَبِّي','Rabbimden.'],['مِنْ لَبَنٍ','Sütten.'],['هُوَ رَجُلٌ لَطِيفٌ','O nazik bir adamdır.'],['إِنْ لَمْ تَدْرُسْ تَنْدَمْ','Ders çalışmazsan pişman olursun.'],['مُعَلِّمٌ رَحِيمٌ','Merhametli bir öğretmen.']],
+    misleyn: [['لَهُمْ مَا يُرِيدُونَ','İstedikleri onlarındır.'],['اِذْهَبْ بِكِتَابِكَ','Kitabınla git.'],['قَدْ دَخَلَ الْمُعَلِّمُ','Öğretmen girdi.'],['مَنْ نَامَ؟','Kim uyudu?'],['قُلْ لِي','Bana söyle.']],
+    mutecanis: [['قَدْ تَمَّ الْعَمَلُ','İş tamamlandı.'],['أَرَدْتُ الْخَيْرَ','Hayır istedim.'],['قَالَتْ طَالِبَةٌ','Bir kız öğrenci dedi.'],['اِرْكَبْ مَعِي','Benimle bin.'],['إِذْ ظَهَرَ الْحَقُّ','Hak ortaya çıktığında.']],
+    mutekarib: [['قُلْ رَبِّيَ اللَّهُ','De ki: Rabbim Allah’tır.'],['بَلْ رَجَعَ','Bilakis döndü.'],['قُلْ رَأَيْتُ','“Gördüm” de.'],['هَلْ رَأَيْتَ؟','Gördün mü?'],['أَلَمْ نَخْلُقْكُمْ','Sizi yaratmadık mı?']],
+    ihfa: [['مِنْ شَجَرَةٍ','Bir ağaçtan.'],['أَنْتَ طَالِبٌ','Sen bir öğrencisin.'],['عِنْدِي قَلَمٌ','Bende bir kalem var.'],['يَنْصُرُ الْأَخُ أَخَاهُ','Kardeş kardeşine yardım eder.'],['إِنْ كَانَ صَادِقًا','Eğer doğru sözlüyse.']],
+    izhar: [['مِنْ أَيْنَ أَنْتَ؟','Nerelisin?'],['مَنْ هُوَ؟','O kimdir?'],['مِنْ عِلْمِهِ','İlminden.'],['رَجُلٌ حَكِيمٌ','Hikmetli bir adam.'],['هَلْ مِنْ خَبَرٍ؟','Bir haber var mı?']],
+    iklab: [['مِنْ بَيْتِهِ','Evinden.'],['يَنْبُتُ الزَّرْعُ','Ekin biter.'],['سَمِيعٌ بَصِيرٌ','Hakkıyla işiten, gören.'],['مِنْ بِلَادِ الْعَرَبِ','Arap ülkelerinden.'],['يَنْبَغِي الصَّبْرُ','Sabretmek gerekir.']],
+    sefevi: [['هُمْ بِخَيْرٍ','Onlar iyidir.'],['أَهْلًا بِكُمْ بَيْنَنَا','Aramıza hoş geldiniz.'],['اِعْتَصِمْ بِاللَّهِ','Allah’a sarıl.'],['قُمْ بِوَاجِبِكَ','Görevini yap.'],['أَنْتُمْ بَعِيدُونَ','Siz uzaktasınız.']],
+    kalkale: [['اِقْرَأِ الدَّرْسَ','Dersi oku.'],['يَطْلُبُ الْعِلْمَ','İlim arıyor.'],['يَبْدَأُ الدَّرْسُ','Ders başlıyor.'],['يَجْلِسُ الْوَلَدْ','Çocuk oturuyor. (وَلَدْ)'],['أَبْصَرْتُ الطَّرِيقْ','Yolu gördüm. (طَرِيقْ)']],
+    ra: [['رَأَيْتُ رَجُلًا','Bir adam gördüm. (kalın)'],['رُزِقَ خَيْرًا','Hayırla rızıklandı. (kalın)'],['رِزْقٌ كَرِيمٌ','Güzel bir rızık. (ince)'],['مَرْيَمُ فِي الدَّارِ','Meryem evdedir. (kalın)'],['اِصْبِرْ','Sabret. (ince)']],
+    lafza: [['قَالَ اللَّهُ','Allah buyurdu. (kalın)'],['رَحْمَةُ اللَّهِ وَاسِعَةٌ','Allah’ın rahmeti geniştir. (kalın)'],['أَسْتَغْفِرُ اللَّهَ','Allah’tan bağışlanma dilerim. (kalın)'],['بِاللَّهِ نَسْتَعِينُ','Allah’tan yardım dileriz. (ince)'],['الْحَمْدُ لِلَّهِ','Hamd Allah’adır. (ince)']],
+    sekte: []
+};
+
+/* Harf bilgileri: [mushaf harfi, nasıl okunur / dikkat, [cümle, anlam], [cümle, anlam]] */
+const HARF_BILGI = [
+ ['ء','Elif tek başına ses vermez, önceki harfi uzatır. Hemze ise boğazın en altından, kesin ve net çıkar; yutulmamalıdır.',['أَنَا أَقْرَأُ','Ben okuyorum.'],['أَخِي أَمِينٌ','Kardeşim güvenilirdir.']],
+ ['ب','Dudaklar tam kapanıp açılır. Sakin iken kalkale yapılır; Türkçedeki gibi "p"ye dönüştürülmez.',['بَابُ الْبَيْتِ كَبِيرٌ','Evin kapısı büyüktür.'],['كَتَبَ الْوَلَدُ','Çocuk yazdı.']],
+ ['ت','İnce okunur. Sakin iken hafif nefes akar; kalkale yapılmaz.',['تَفْتَحُ الْبِنْتُ الْبَابَ','Kız kapıyı açıyor.'],['هٰذَا تِلْمِيذٌ','Bu bir öğrencidir.']],
+ ['ث','Peltektir: dil ucu dişlerin arasından hafif görünür. "s" gibi okunmamalıdır.',['ثَوْبِي ثَمِينٌ','Elbisem değerlidir.'],['ثَلَاثَةُ أَثْوَابٍ','Üç elbise.']],
+ ['ج','Dil ortası damağa dayanır. Sakin iken kalkale yapılır; "ç"ye kaydırılmaz.',['جَاءَ جَارُنَا','Komşumuz geldi.'],['الْجَوُّ جَمِيلٌ','Hava güzeldir.']],
+ ['ح','Boğaz ortasından, hırıltısız ve nefesli. Türkçe "h" (ه) veya "hı" (خ) ile karıştırılmamalıdır.',['أَحْمَدُ يُحِبُّ الْحَلِيبَ','Ahmed süt sever.'],['حَانَ الْحَصَادُ','Hasat vakti geldi.']],
+ ['خ','Boğazın ağza yakın yerinden, hırıltılı ve kalın.',['خَرَجَ أَخِي','Kardeşim çıktı.'],['الْخُبْزُ سَاخِنٌ','Ekmek sıcaktır.']],
+ ['د','İnce okunur. Sakin iken kalkale yapılır; "t"ye dönüştürülmez.',['دَخَلْتُ الدَّارَ','Eve girdim.'],['عِنْدِي دَفْتَرٌ جَدِيدٌ','Yeni bir defterim var.']],
+ ['ذ','Peltek "z"dir: dil ucu üst dişlerin ucuna değer.',['هٰذَا ذَهَبٌ','Bu altındır.'],['أَخَذَ التِّلْمِيذُ الْكِتَابَ','Öğrenci kitabı aldı.']],
+ ['ر','Dil ucu hafif titrer; titreme abartılmaz. Harekeye göre kalın veya ince okunur.',['رَجَعَ الرَّجُلُ','Adam döndü.'],['الْبَحْرُ كَبِيرٌ','Deniz büyüktür.']],
+ ['ز','Islıklı (safîr) ve titreşimli "z". Peltek yapılmaz.',['زَارَنِي زَمِيلِي','Arkadaşım beni ziyaret etti.'],['الْخُبْزُ لَذِيذٌ','Ekmek lezzetlidir.']],
+ ['س','İnce ve ıslıklı "s". Kalınlaştırılırsa Sâd’a döner.',['سَلِيمٌ يَسْمَعُ الدَّرْسَ','Selim dersi dinliyor.'],['السَّمَكُ فِي الْمَاءِ','Balık sudadır.']],
+ ['ش','Ses ağız içine yayılır (tefeşşî).',['شَرِبَ الشَّايَ','Çayı içti.'],['الشَّمْسُ مُشْرِقَةٌ','Güneş parlıyor.']],
+ ['ص','Kalın ve ıslıklı; dil kökü yükselir, dudak yuvarlanmaz.',['صَامَ الصَّبِيُّ','Çocuk oruç tuttu.'],['الصِّدْقُ خَصْلَةٌ حَمِيدَةٌ','Doğruluk övülen bir huydur.']],
+ ['ض','Dilin yanı azı dişlerine dayanır; "d" veya "z" gibi okunmamalıdır.',['ضَرَبَ الْمَطَرُ الْأَرْضَ','Yağmur yere vurdu.'],['الْوُضُوءُ فَرْضٌ','Abdest farzdır.']],
+ ['ط','Kalın ve kuvvetli "t". Sakin iken kalkale yapılır.',['طَلَبَ الطَّالِبُ الْعِلْمَ','Öğrenci ilim istedi.'],['الطَّرِيقُ طَوِيلٌ','Yol uzundur.']],
+ ['ظ','Peltek ve kalın: dil ucu dişlerin ucunda, dil kökü yukarıda.',['ظَهَرَ الظِّلُّ','Gölge belirdi.'],['الظُّلْمُ ظُلُمَاتٌ','Zulüm karanlıklardır.']],
+ ['ع','Boğaz ortası sıkılır. Hemze gibi okunmamalıdır.',['عَلِيٌّ يَعْمَلُ','Ali çalışıyor.'],['الْعِلْمُ نَافِعٌ','İlim faydalıdır.']],
+ ['غ','Boğazın üstünden, gargara sesine yakın, kalın. Türkçe yumuşak "ğ" değildir.',['غَابَ الْغُلَامُ','Çocuk kayboldu (yok oldu).'],['اللُّغَةُ الْعَرَبِيَّةُ','Arap dili.']],
+ ['ف','Üst dişlerin ucu alt dudağın içine değer.',['فَتَحَ الْفَلَّاحُ الْبَابَ','Çiftçi kapıyı açtı.'],['فِي الصَّفِّ','Sınıfta.']],
+ ['ق','Dil kökünün en gerisinden, kalın. Sakin iken kalkale yapılır.',['قَرَأَ الْقُرْآنَ','Kur’an okudu.'],['الْقَلَمُ فَوْقَ الْوَرَقِ','Kalem kâğıdın üstündedir.']],
+ ['ك','İnce okunur; Kâf (ق) gibi kalınlaştırılmaz. Sakin iken hafif nefes akar.',['كَتَبْتُ الْكَلِمَةَ','Kelimeyi yazdım.'],['كَمْ كِتَابًا عِنْدَكَ؟','Kaç kitabın var?']],
+ ['ل','Genelde ince; yalnız "Allah" lafzında üstün/ötreden sonra kalın okunur.',['لَعِبَ الْأَطْفَالُ','Çocuklar oynadı.'],['اللَّيْلُ طَوِيلٌ','Gece uzundur.']],
+ ['م','Dudaklar hafifçe kapanır. Şeddeli mimde gunne 1.5 elif tutulur.',['مُحَمَّدٌ مُعَلِّمٌ','Muhammed öğretmendir.'],['أُمِّي فِي الْمَطْبَخِ','Annem mutfaktadır.']],
+ ['ن','Dil ucu damağa değer. Şeddeli nunda gunne 1.5 elif tutulur.',['نَحْنُ نُؤْمِنُ','Biz inanıyoruz.'],['إِنَّ النَّهْرَ نَظِيفٌ','Şüphesiz nehir temizdir.']],
+ ['ه','Boğazın en altından, hafif nefesle. Kelime sonunda düşürülmemelidir.',['هُوَ هُنَا','O buradadır.'],['وَجْهُهُ مُشْرِقٌ','Yüzü aydınlıktır.']],
+ ['و','Dudaklar yuvarlanır; Türkçe "v" gibi dişle okunmaz.',['وَصَلَ الْوَلَدُ','Çocuk ulaştı.'],['يَوْمٌ وَاحِدٌ','Bir gün.']],
+ ['ي','Dil ortası damağa yükselir.',['يَلْعَبُ يُوسُفُ','Yusuf oynuyor.'],['يَدِي يَمِينِي','Elim, sağ elim.']]
+];
+
+const HarfKarti = {
+    has: (s, c) => s.includes(c),
+    sifatlar: function(c) {
+        const S = (l) => l.includes(c);
+        const list = [
+            S('فحثهشخصسكت') ? ['Hems','Nefes akar'] : ['Cehr','Nefes tutulur, ses gür çıkar'],
+            S('ءجدقطبكت') ? ['Şiddet','Ses akmaz'] : S('لنعمر') ? ['Beyniyye','Ses akması orta'] : ['Rihvet','Ses serbestçe akar'],
+            S('خصضغطقظ') ? ['İsti’lâ','Dil kökü yükselir, kalın'] : ['İstifâl','Dil kökü inik, ince'],
+            S('صضطظ') ? ['İtbâk','Dil damağa kapanır'] : ['İnfitâh','Dil ile damak açık'],
+            S('فرمنلب') ? ['İzlâk','Kolay, akıcı çıkar'] : ['Ismât','Daha ağır çıkar']
+        ];
+        if (S('صزس')) list.push(['Safîr','Islık sesi']);
+        if (S('قطبجد')) list.push(['Kalkale','Sakin iken sarsılır']);
+        if (S('وي')) list.push(['Lîn','Sakin ve önü üstün iken yumuşak']);
+        if (S('لر')) list.push(['İnhirâf','Mahreçte meyletme']);
+        if (c === 'ر') list.push(['Tekrîr','Dil ucu titrer']);
+        if (c === 'ش') list.push(['Tefeşşî','Ses ağza yayılır']);
+        if (c === 'ض') list.push(['İstitâle','Ses mahreç boyunca uzar']);
+        if (S('نم')) list.push(['Gunne','Genizden ses']);
+        return list;
+    },
+    kurallar: function(c) {
+        const k = [];
+        const H = c === 'ء' ? 'Hemze' : 'bu harf';
+        if ('ءهعحغخ'.includes(c)) k.push(`Sakin nun / tenvinden sonra ${H} gelirse: İzhar (nun açık okunur).`);
+        else if ('ينمو'.includes(c)) k.push('Sakin nun / tenvinden sonra gelirse (ayrı kelimede): İdgam Meal Gunne.');
+        else if ('لر'.includes(c)) k.push('Sakin nun / tenvinden sonra gelirse (ayrı kelimede): İdgam Bila Gunne.');
+        else if (c === 'ب') k.push('Sakin nun / tenvinden sonra Bâ gelirse: İklab (nun, mime çevrilir).');
+        else k.push('Sakin nun / tenvinden sonra gelirse: İhfa (nun gizlenir, 1.5 elif).');
+        if (c === 'ب') k.push('Sakin mimden sonra gelirse: İhfa-i Şefevî.');
+        else if (c === 'م') k.push('Sakin mimden sonra gelirse: İdgam-ı Misleyn Meal Gunne.');
+        else if (c !== 'ء') k.push('Sakin mimden sonra gelirse: İzhar-ı Şefevî (mim açık okunur).');
+        if ('تثدذرزسشصضطظلن'.includes(c)) k.push('Harf-i tarifte (ال) Şemsî harftir: Lâm okunmaz, harf şeddelenir.');
+        else k.push('Harf-i tarifte (ال) Kamerî harftir: Lâm açıkça okunur.');
+        if ('قطبجد'.includes(c)) k.push('Sakin olursa (ortada veya durunca): Kalkale.');
+        if ('خصضغطقظ'.includes(c)) k.push('İsti’lâ harfidir: daima kalın okunur.');
+        if (c === 'ء') k.push('Elif med harfidir (Medd). Hemze ise med sebebidir: Muttasıl / Munfasıl.');
+        if ('وي'.includes(c)) k.push('Med harfi olabilir (Medd-i Tabii vb.); sakin ve önü üstün ise Medd-i Lîn olabilir.');
+        if (c === 'ر') k.push('Üstün/ötreli Râ kalın, esreli Râ ince okunur.');
+        if (c === 'ل') k.push('Lafzatullah: önü üstün/ötre ise kalın, esre ise ince. قُلْ رَبِّ gibi yerde İdgam-ı Mütekaribeyn.');
+        if ('تدط'.includes(c)) k.push('ط د ت kendi aralarında: İdgam-ı Mütecaniseyn olabilir.');
+        if ('ظذث'.includes(c)) k.push('ظ ذ ث kendi aralarında: İdgam-ı Mütecaniseyn olabilir.');
+        if ('بم'.includes(c)) k.push('Sakin Bâ’dan sonra Mîm gelince İdgam-ı Mütecaniseyn (ارْكَبْ مَعَنَا).');
+        if ('قك'.includes(c)) k.push('Sakin Kâf (ق), Kef’e (ك) idgam edilir: İdgam-ı Mütekaribeyn.');
+        return k;
+    },
+    grid: function() {
+        document.getElementById('kartGrid').innerHTML = HarflerData.map((h, i) =>
+            `<button type="button" id="kart-btn-${i}" onclick="HarfKarti.ac(${i})" class="harf-kutu bg-white border border-slate-200 rounded-xl py-2 text-2xl font-arabic font-bold text-slate-800">${h.char}</button>`).join('');
+    },
+    ac: function(i) {
+        const h = HarflerData[i], b = HARF_BILGI[i];
+        if (!h || !b) return;
+        document.querySelectorAll('#kartGrid .harf-kutu').forEach((e, n) => e.classList.toggle('active', n === i));
+        const c = b[0];
+        const baslik = (t) => `<h4 class="text-xs font-extrabold text-rose-600 uppercase tracking-wider mb-2">${t}</h4>`;
+        const mahrec = i === 0 ? 'Elif (med): Cevf, ağız boşluğu. Hemze (ء): Boğazın en altı.' : `${h.bolge}. ${h.desc}`;
+        const sifat = (i === 0 ? '<p class="text-[11px] text-slate-500 mb-2">Aşağıdaki sıfatlar Hemze’nindir. Med Elifi: cehr, rihvet, infitah, ismât; kalınlık-incelikte önceki harfe uyar.</p>' : '')
+            + '<div class="grid grid-cols-2 sm:grid-cols-3 gap-2">' + this.sifatlar(c).map(s =>
+            `<div class="bg-rose-50 border border-rose-100 rounded-lg p-2"><b class="text-rose-700 text-sm">${s[0]}</b><span class="block text-[11px] text-slate-600">${s[1]}</span></div>`).join('') + '</div>';
+        const box = document.getElementById('kartDetay');
+        box.innerHTML = `
+            <div class="bg-white rounded-2xl border-2 border-rose-200 shadow-xl p-4 sm:p-6 space-y-5">
+                <div class="flex items-center gap-4 border-b border-slate-100 pb-3">
+                    <span class="text-6xl font-arabic font-bold text-amber-600">${h.char}</span>
+                    <h3 class="text-xl font-bold text-slate-800">${escHtml(h.name)} harfi</h3>
+                </div>
+                <div>${baslik('Mahreç')}<p class="text-sm text-slate-700 leading-relaxed">${escHtml(mahrec)}</p></div>
+                <div>${baslik('Sıfatları')}${sifat}</div>
+                <div>${baslik('Nasıl okunur?')}<p class="text-sm text-slate-700 leading-relaxed">${escHtml(b[1])}</p></div>
+                <div>${baslik('İlgili tecvit kuralları')}<ul class="space-y-1 text-sm text-slate-700">${this.kurallar(c).map(x => `<li>• ${escHtml(x)}</li>`).join('')}</ul></div>
+                <div>${baslik('Kur’an’dan örnekler')}${EkUI.ayetler(ORNEK.harf[c] || [])}</div>
+                <div>${baslik('Cümlede örnekler')}${EkUI.cumleler([b[2], b[3]])}</div>
+            </div>`;
+        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+};
+
+const EkUI = {
+    ayetler: list => '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' + list.map(x => `
+        <div class="bg-emerald-50 border border-emerald-100 rounded-lg p-2 text-center">
+            <p class="font-arabic text-2xl text-slate-800 leading-loose" dir="rtl" lang="ar">${x[0]}</p>
+            <p class="text-[11px] text-emerald-800 font-bold">${x[1]}${x[2] ? ' • ' + x[2] : ''}</p>
+        </div>`).join('') + '</div>',
+    cumleler: list => '<div class="space-y-2">' + list.map(x => `
+        <div class="bg-slate-50 border border-slate-200 rounded-lg p-2">
+            <p class="font-arabic text-xl text-right text-slate-800 leading-loose" dir="rtl" lang="ar">${x[0]}</p>
+            <p class="text-[11px] text-slate-500">${escHtml(x[1])}</p>
+        </div>`).join('') + '</div>',
+    kuralEki: function(title) {
+        const k = KURAL_ANAHTAR[title];
+        if (!k || !ORNEK.kural[k]) return '';
+        const h = t => `<p class="font-bold text-indigo-800 mt-4 mb-2">${t}</p>`;
+        const c = CUMLE[k] || [];
+        return h('Kur’an’dan örnekler') + this.ayetler(ORNEK.kural[k])
+            + (c.length ? h('Arapça cümlelerle alıştırma') + this.cumleler(c)
+                + '<p class="text-[11px] text-slate-400 mt-1">Tecvit hükümleri Kur’an tilaveti içindir; cümleler aynı ses yapısını alıştırmak içindir.</p>' : '');
+    }
+};
+
+/* ---------- ARAPÇA HARF ÇALIŞ ---------- */
+const HARF_DIZI = [
+            { id: 1, char: "أ", name: "Elif / Hemze", rows: [["أَا", "إِي", "أُو", "بَأْ"], ["أُو", "أًا", "أَنِ", "أَأْنَ"], ["مِنَ الْمُؤْنِ", "مَئِيئًا", "أَنِئًا"]] },
+            { id: 2, char: "ب", name: "Bâ", rows: [["بَا", "بِي", "بُو", "بَبْ"], ["بُو", "بًا", "بَنِ", "بَبْنَ"], ["مِنَ الْمُبْنِ", "مَبِيبًا", "بَنِبًا"]] },
+            { id: 3, char: "ت", name: "Tâ", rows: [["تَا", "تِي", "تُو", "بَتْ"], ["تُو", "تًا", "تَنِ", "تَتْنَ"], ["مِنَ الْمُتْنِ", "مَتِيتًا", "تَنِتًا"]] },
+            { id: 4, char: "ث", name: "Sâ", rows: [["ثَا", "ثِي", "ثُو", "بَثْ"], ["ثُو", "ثًا", "ثَنِ", "ثَثْنَ"], ["مِنَ الْمُثْنِ", "مَثِيثًا", "ثَنِثًا"]] },
+            { id: 5, char: "ج", name: "Cîm", rows: [["جَا", "جِي", "جُو", "بَجْ"], ["جُو", "جًا", "جَنِ", "جَجْنَ"], ["مِنَ الْمُجْنِ", "مَجِيجًا", "جَنِجًا"]] },
+            { id: 6, char: "ح", name: "Hâ", rows: [["حَا", "حِي", "حُو", "بَحْ"], ["حُو", "حًا", "حَنِ", "حَحْنَ"], ["مِنَ الْمُحْنِ", "مَحِيحًا", "حَنِحًا"]] },
+            { id: 7, char: "خ", name: "Hı", rows: [["خَا", "خِي", "خُو", "بَخْ"], ["خُو", "خًا", "خَنِ", "خَخْنَ"], ["مِنَ الْمُخْنِ", "مَخِيخًا", "خَنِخًا"]] },
+            { id: 8, char: "د", name: "Dâl", rows: [["دَا", "دِي", "دُو", "بَدْ"], ["دُو", "دًا", "دَنِ", "دَدْنَ"], ["مِنَ الْمُدْنِ", "مَدِيدًا", "دَنِدًا"]] },
+            { id: 9, char: "ذ", name: "Zâl", rows: [["ذَا", "ذِي", "ذُو", "بَذْ"], ["ذُو", "ذًا", "ذَنِ", "ذَذْنَ"], ["مِنَ الْمُذْنِ", "مَذِيذًا", "ذَنِذًا"]] },
+            { id: 10, char: "ر", name: "Râ", rows: [["رَا", "رِي", "رُو", "بَرْ"], ["رُو", "رًا", "رَنِ", "رَرْنَ"], ["مِنَ الْمُرْنِ", "مَرِيرًا", "رَنِرًا"]] },
+            { id: 11, char: "ز", name: "Zây", rows: [["زَا", "زِي", "زُو", "بَزْ"], ["زُو", "زًا", "زَنِ", "زَزْنَ"], ["مِنَ الْمُزْنِ", "مَزِيزًا", "زَنِزًا"]] },
+            { id: 12, char: "س", name: "Sîn", rows: [["سَا", "سِي", "سُو", "بَسْ"], ["سُو", "سًا", "سَنِ", "سَسْنَ"], ["مِنَ الْمُسْنِ", "مَسِيسًا", "سَنِسًا"]] },
+            { id: 13, char: "ش", name: "Şîn", rows: [["شَا", "شِي", "شُو", "بَشْ"], ["شُو", "شًا", "شَنِ", "شَشْنَ"], ["مِنَ الْمُشْنِ", "مَشِيشًا", "شَنِشًا"]] },
+            { id: 14, char: "ص", name: "Sâd", rows: [["صَا", "صِي", "صُو", "بَصْ"], ["صُو", "صًا", "صَنِ", "صَصْنَ"], ["مِنَ الْمُصْنِ", "مَصِيصًا", "صَنِصًا"]] },
+            { id: 15, char: "ض", name: "Dâd", rows: [["ضَا", "ضِي", "ضُو", "بَضْ"], ["ضُو", "ضًا", "ضَنِ", "ضَضْنَ"], ["مِنَ الْمُضْنِ", "مَضِيضًا", "ضَنِضًا"]] },
+            { id: 16, char: "ط", name: "Tı", rows: [["طَا", "طِي", "طُو", "بَطْ"], ["طُو", "طًا", "طَنِ", "طَطْنَ"], ["مِنَ الْمُطْنِ", "مَطِيطًا", "طَنِطًا"]] },
+            { id: 17, char: "ظ", name: "Zı", rows: [["ظَا", "ظِي", "ظُو", "بَظْ"], ["ظُو", "ظًا", "ظَنِ", "ظَظْنَ"], ["مِنَ الْمُظْنِ", "مَظِيظًا", "ظَنِظًا"]] },
+            { id: 18, char: "ع", name: "Ayn", rows: [["عَا", "عِي", "عُو", "بَعْ"], ["عُو", "عًا", "عَنِ", "عَعْنَ"], ["مِنَ الْمُعْنِ", "مَعِيعًا", "عَنِعًا"]] },
+            { id: 19, char: "غ", name: "Gayn", rows: [["غَا", "غِي", "غُو", "بَغْ"], ["غُو", "غًا", "غَنِ", "غَغْنَ"], ["مِنَ الْمُغْنِ", "مَغِيغًا", "غَنِغًا"]] },
+            { id: 20, char: "ف", name: "Fâ", rows: [["فَا", "فِي", "فُو", "بَفْ"], ["فُو", "فًا", "فَنِ", "فَفْنَ"], ["مِنَ الْمُفْنِ", "مَفِيفًا", "فَنِفًا"]] },
+            { id: 21, char: "ق", name: "Kâf", rows: [["قَا", "قِي", "قُو", "بَقْ"], ["قُو", "قًا", "قَنِ", "قَقْنَ"], ["مِنَ الْمُقْنِ", "مَقِيقًا", "قَنِقًا"]] },
+            { id: 22, char: "ك", name: "Kêf", rows: [["كَا", "كِي", "كُو", "بَكْ"], ["كُو", "كًا", "كَنِ", "كَكْنَ"], ["مِنَ الْمُكْنِ", "مَكِيكًا", "كَنِكًا"]] },
+            { id: 23, char: "ل", name: "Lâm", rows: [["لَا", "لِي", "لُو", "بَلْ"], ["لُو", "لًا", "لَنِ", "لَلْنَ"], ["مِنَ الْمُلْنِ", "مَلِيلًا", "لَنِلًا"]] },
+            { id: 24, char: "م", name: "Mîm", rows: [["مَا", "مِي", "مُو", "بَمْ"], ["مُو", "مًا", "مَنِ", "مَمْنَ"], ["مِنَ الْمُمْنِ", "مَمِيمًا", "مَنِمًا"]] },
+            { id: 25, char: "ن", name: "Nûn", rows: [["نَا", "نِي", "نُو", "بَنْ"], ["نُو", "نًا", "نَنِ", "نَنْنَ"], ["مِنَ الْمُنْنِ", "مَنِينًا", "نَنِنًا"]] },
+            { id: 26, char: "و", name: "Vâv", rows: [["وَا", "وِي", "وُو", "بَوْ"], ["وُو", "وًا", "وَنِ", "وَوْنَ"], ["مِنَ الْمُوْنِ", "مَوِيوًا", "وَنِوًا"]] },
+            { id: 27, char: "هـ", name: "Hâ", rows: [["هَا", "هِي", "هُو", "بَهْ"], ["هُو", "هًا", "هَنِ", "هَهْنَ"], ["مِنَ الْمُهْنِ", "مَهِيهًا", "هَنِهًا"]] },
+            { id: 28, char: "ي", name: "Yâ", rows: [["يَا", "يِي", "يُو", "بَيْ"], ["يُو", "يًا", "يَنِ", "يَيْنَ"], ["مِنَ الْمُيْنِ", "مَيِييًا", "يَنِيًا"]] }
+];
+
+const Calis = {
+    done: new Set(), idx: null, size: 3,
+    load: function() {
+        try {
+            const d = JSON.parse(localStorage.getItem('mahrec_completed_letters_v1') || '[]');
+            if (Array.isArray(d)) this.done = new Set(d);
+            const f = parseFloat(localStorage.getItem('mahrec_font_size_v1'));
+            if (f >= 1.75 && f <= 5) this.size = f;
+        } catch (e) {}
+    },
+    save: function() {
+        try {
+            localStorage.setItem('mahrec_completed_letters_v1', JSON.stringify([...this.done]));
+            localStorage.setItem('mahrec_font_size_v1', String(this.size));
+        } catch (e) {}
+    },
+    grid: function() {
+        document.getElementById('calisGrid').innerHTML = HARF_DIZI.map((h, i) => {
+            const ok = this.done.has(h.id);
+            return `<button type="button" onclick="Calis.ac(${i})" class="harf-kutu relative flex flex-col items-center justify-center p-3 rounded-2xl border-2 ${ok ? 'bg-emerald-50 border-emerald-500' : 'bg-white border-amber-200'}">
+                <span class="absolute top-1 right-2 text-[10px] text-slate-400">${h.id}</span>
+                ${ok ? '<span class="absolute top-1 left-2 text-emerald-600 font-bold">✓</span>' : ''}
+                <span class="text-4xl font-arabic font-bold text-slate-800 leading-loose">${h.char}</span>
+                <span class="text-xs font-bold text-slate-600">${h.name}</span></button>`;
+        }).join('');
+        document.getElementById('calisSayi').textContent = `${this.done.size} / 28`;
+        document.getElementById('calisBar').style.width = `${Math.round(this.done.size / 28 * 100)}%`;
+    },
+    ac: function(i) {
+        this.idx = (i + 28) % 28;
+        this.ciz();
+        const m = document.getElementById('calisModal');
+        m.classList.remove('hidden');
+    },
+    kapat: function() { document.getElementById('calisModal').classList.add('hidden'); this.idx = null; },
+    ciz: function() {
+        const h = HARF_DIZI[this.idx];
+        document.getElementById('calisBaslik').textContent = `${h.char}  ${h.name} • Harf ${h.id} / 28`;
+        document.getElementById('calisSatirlar').innerHTML = h.rows.map(r => `
+            <div class="grid gap-3 ${r.length === 4 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3'}">
+                ${r.map(w => `<button type="button" onclick="this.classList.toggle('secili')" class="hece w-full py-4 px-2 rounded-2xl border-2 border-amber-200 bg-white text-slate-900 shadow-sm">
+                    <span class="font-arabic font-bold leading-loose select-none" style="font-size:${this.size}rem">${w}</span></button>`).join('')}
+            </div>`).join('');
+        this.tamamBtn();
+    },
+    /* i verilirse tek harf, verilmezse 28 harf: her harf bir A4 sayfa, 3 sütun */
+    yazdir: async function(i) {
+        const liste = Number.isInteger(i) ? [HARF_DIZI[i]] : HARF_DIZI;
+        const satirli = document.getElementById('calisYazmaSatiri').checked;
+        const cizgi = satirli ? '<div class="a4-satir"></div><div class="a4-satir"></div>' : '';
+        document.getElementById('yazdirAlani').innerHTML = liste.map(h => `
+            <div class="a4-sayfa">
+                <div class="a4-baslik"><span>Arapça Harf Çalışması: ${h.name}</span><span class="font-arabic" style="font-size:22pt">${h.char}</span><span>Ad Soyad: ..................</span></div>
+                <div class="a4-izgara" dir="rtl">
+                    ${h.rows.flat().map(w => `<div class="a4-kutu"><div class="a4-hece">${w}</div>${cizgi}</div>`).join('')}
+                    <div class="a4-kutu"><div class="a4-hece"></div>${cizgi}</div>
+                </div>
+            </div>`).join('');
+        try { await document.fonts.load("700 34pt Amiri", 'ب'); } catch (e) {}
+        window.print();
+    },
+    tamamBtn: function() {
+        const ok = this.done.has(HARF_DIZI[this.idx].id);
+        document.getElementById('calisTamam').textContent = ok ? '✓ Tamamlandı (Kaldır)' : 'Bu Harfi Tamamlandı İşaretle';
+    },
+    tamamla: function() {
+        const id = HARF_DIZI[this.idx].id;
+        this.done.has(id) ? this.done.delete(id) : this.done.add(id);
+        this.save(); this.tamamBtn(); this.grid();
+    },
+    boyut: function(d) {
+        this.size = Math.min(4.8, Math.max(1.8, Math.round((this.size + d) * 100) / 100));
+        this.save();
+        document.querySelectorAll('#calisSatirlar .hece span').forEach(s => s.style.fontSize = this.size + 'rem');
+    },
+    temizle: function() { document.querySelectorAll('#calisSatirlar .hece').forEach(b => b.classList.remove('secili')); },
+    sifirla: function() {
+        UI.confirm('Tamamlandı işaretlerinin hepsi silinsin mi?', () => { this.done.clear(); this.save(); this.grid(); });
+    },
+    init: function() {
+        this.load(); this.grid();
+        document.addEventListener('keydown', e => {
+            if (this.idx === null) return;
+            if (e.key === 'Escape') this.kapat();
+            else if (e.key === 'ArrowLeft') this.ac(this.idx - 1);
+            else if (e.key === 'ArrowRight') this.ac(this.idx + 1);
+        });
+    }
+};
+
+/* HURÛF-U MUKATTAA (Hafs rivayeti, Şâtıbiyye tarîki) */
+const M_TABII = 'Medd-i tabîî: 1 elif (2 hareke)';
+const M_LAZIM = 'Medd-i lâzım harfî muhaffef: 4 elif (6 hareke)';
+const M_SAKIL = 'Medd-i lâzım harfî müsakkal: 4 elif (6 hareke)';
+const M_AYN = 'Ayn: 6 hareke (tûl) veya 4 hareke (tevassut); ortası lîn harfidir';
+/* [yazılışı, okunuşu (Arapça), Türkçe okunuş, sureler, [harf harf hükümler]] */
+const MUKATTAA = [
+ ['الٓمٓ','أَلِفْ لَآمّ مِّيٓمْ','Elif Lââm Mîîm',[2,3,29,30,31,32],['ا Elif: med yoktur.','ل Lâm: '+M_SAKIL+'.','Lâm’ın sonundaki mîm, Mîm’in başındaki mîme katılır: İdgam-ı misleyn meal gunne.','م Mîm: '+M_LAZIM+'.','Âl-i İmrân’da “Allah” lafzına geçilirse mîm üstün okunur; med 6 hareke (tercih) veya 2 hareke olabilir.']],
+ ['الٓمٓصٓ','أَلِفْ لَآمّ مِّيٓمْ صَآدْ','Elif Lââm Mîîm Sââd',[7],['ا Elif: med yoktur.','ل Lâm: '+M_SAKIL+'; mîme idgam meal gunne.','م Mîm: '+M_LAZIM+'.','ص Sâd: '+M_LAZIM+'; kalın okunur, sondaki dâlda kalkale yapılır.']],
+ ['الٓر','أَلِفْ لَآمْ رَا','Elif Lââm Râ',[10,11,12,14,15],['ا Elif: med yoktur.','ل Lâm: '+M_LAZIM+'; sonundaki sâkin mîm, râ’dan önce açık okunur (izhar-ı şefevî).','ر Râ: '+M_TABII+'; kalın okunur.']],
+ ['الٓمٓر','أَلِفْ لَآمّ مِّيٓمْ رَا','Elif Lââm Mîîm Râ',[13],['ا Elif: med yoktur.','ل Lâm: '+M_SAKIL+'; mîme idgam meal gunne.','م Mîm: '+M_LAZIM+'; râ’dan önce izhar-ı şefevî.','ر Râ: '+M_TABII+'; kalın okunur.']],
+ ['كٓهيعٓصٓ','كَآفْ هَا يَا عَيٓنْ صَآدْ','Kââf Hâ Yâ Aayn Sââd',[19],['ك Kâf: '+M_LAZIM+'.','ه Hâ: '+M_TABII+'.','ي Yâ: '+M_TABII+'.',M_AYN+'.','Ayn’ın sonundaki nûn, sâd’dan önce ihfa edilir.','ص Sâd: '+M_LAZIM+'. Durulmayıp “zikru”ya geçilirse Hafs’ta dâl açık okunur (izhar, kalkale ile).']],
+ ['طه','طَا هَا','Tâ Hâ',[20],['ط Tâ: '+M_TABII+'; kalın okunur.','ه Hâ: '+M_TABII+'; ince okunur.']],
+ ['طسٓمٓ','طَا سِيٓمّ مِّيٓمْ','Tâ Sîîm Mîîm',[26,28],['ط Tâ: '+M_TABII+'; kalın.','س Sîn: '+M_SAKIL+'.','Sîn’in sonundaki nûn mîme katılır: İdgam meal gunne.','م Mîm: '+M_LAZIM+'.']],
+ ['طسٓ','طَا سِيٓنْ','Tâ Sîîn',[27],['ط Tâ: '+M_TABII+'; kalın.','س Sîn: '+M_LAZIM+'.','Durulmayıp “tilke”ye geçilirse nûn, tâ’dan önce ihfa edilir.']],
+ ['يسٓ','يَا سِيٓنْ','Yâ Sîîn',[36],['ي Yâ: '+M_TABII+'.','س Sîn: '+M_LAZIM+'; sîn ince okunur.','Durulmayıp “vel-Kur’ân”a geçilirse Hafs’ta (Şâtıbiyye) nûn açık okunur: İzhar, idgam yapılmaz.','Sîn’de durulursa nûn sâkin olarak açıkça okunur.']],
+ ['صٓ','صَآدْ','Sââd',[38],['ص Sâd: '+M_LAZIM+'; kalın okunur.','Sondaki dâlda kalkale yapılır (geçişte de).']],
+ ['حمٓ','حَا مِيٓمْ','Hâ Mîîm',[40,41,43,44,45,46],['ح Hâ: '+M_TABII+'.','م Mîm: '+M_LAZIM+'.']],
+ ['حمٓ ۝ عٓسٓقٓ','حَا مِيٓمْ عَيٓنْ سِيٓنْ قَآفْ','Hâ Mîîm Aayn Sîîn Kââf',[42],['ح Hâ: '+M_TABII+'.','م Mîm: '+M_LAZIM+'.',M_AYN+'.','Ayn’ın nûnu sîn’den önce ihfa edilir.','س Sîn: '+M_LAZIM+'; nûnu kâf (ق)’tan önce ihfa edilir.','ق Kâf: '+M_LAZIM+'; kalın okunur.']],
+ ['قٓ','قَآفْ','Kââf',[50],['ق Kâf: '+M_LAZIM+'; kalın okunur.']],
+ ['نٓ','نُوٓنْ','Nûûn',[68],['ن Nûn: '+M_LAZIM+'.','Durulmayıp “vel-kalem”e geçilirse Hafs’ta (Şâtıbiyye) nûn açık okunur: İzhar.']]
+];
+const M_ADLAR = {2:'Bakara',3:'Âl-i İmrân',7:'A‘râf',10:'Yûnus',11:'Hûd',12:'Yûsuf',13:'Ra‘d',14:'İbrâhîm',15:'Hicr',19:'Meryem',20:'Tâhâ',26:'Şuarâ',27:'Neml',28:'Kasas',29:'Ankebût',30:'Rûm',31:'Lokmân',32:'Secde',36:'Yâsîn',38:'Sâd',40:'Mü’min',41:'Fussilet',42:'Şûrâ',43:'Zuhruf',44:'Duhân',45:'Câsiye',46:'Ahkâf',50:'Kâf',68:'Kalem'};
+
+const Mukattaa = {
+    render: function() {
+        document.getElementById('mukattaaList').innerHTML = `
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-sm text-slate-700 space-y-1">
+                <p>29 surenin başında, 14 farklı şekilde gelir. Harfler <b>isimleriyle</b> okunur.</p>
+                <p><b>ن ق ص ع س ل ك م</b> harfleri uzun çekilir (med lâzım; ayn’da 4 de caizdir).</p>
+                <p><b>ح ي ط ه ر</b> harfleri 1 elif çekilir (tabîî med). <b>ا</b> (Elif) hiç çekilmez.</p>
+                <p class="text-[11px] text-slate-500">Hafs rivayeti (Şâtıbiyye). Ağızdan uygulamayı bir hocadan alın.</p>
+            </div>` + MUKATTAA.map((m, i) => `
+            <div id="muk-${i}" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-2">
+                <div class="flex justify-between items-center gap-3">
+                    <p class="text-xs font-bold text-slate-500">${m[3].map(n => `${M_ADLAR[n]} (${n})`).join(', ')}</p>
+                    <p class="font-arabic text-4xl font-bold text-amber-700 leading-loose shrink-0" dir="rtl" lang="ar">${m[0]}</p>
+                </div>
+                <p class="font-arabic text-2xl text-right leading-loose text-slate-800" dir="rtl" lang="ar">${m[1]}</p>
+                <p class="text-sm font-bold text-emerald-800">Okunuşu: ${m[2]}</p>
+                <ul class="space-y-1 text-sm text-slate-700">${m[4].map(x => `<li>• ${x}</li>`).join('')}</ul>
+            </div>`).join('');
+    },
+    show: function(q) {
+        const fold = v => String(v || '').toLocaleLowerCase('tr-TR').replace(/[âîûü‘’' -]/g, x => ({ 'â': 'a', 'î': 'i', 'û': 'u', 'ü': 'u' })[x] || '').replace(/suresi|sure/g, '');
+        const f = fold(q);
+        const i = f ? MUKATTAA.findIndex(m => m[0] === q || fold(m[2]) === f || m[3].some(n => String(n) === f || fold(M_ADLAR[n]) === f)) : -1;
+        if (i < 0) return { ok: true, message: 'Hurûf-u Mukattaa bölümü açıldı.' };
+        document.getElementById('muk-' + i).scrollIntoView({ block: 'start' });
+        return { ok: true, message: `${MUKATTAA[i][2]} ekranda.`, hukumler: MUKATTAA[i][4] };
+    }
+};
+
+        window.onload = () => {
+            App.init();
+            ChatApp.init();
+            runSavedModulePatches();
+        };
+    </script>
+</body>
+</html>
